@@ -1,0 +1,6 @@
+R_DEF: Internal format may change without notice
+local
+id startBtn
+id stopBtn
+id urlInput
+layout activity_main
