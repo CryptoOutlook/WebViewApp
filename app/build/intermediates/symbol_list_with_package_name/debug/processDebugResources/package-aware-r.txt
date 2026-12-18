@@ -699,6 +699,7 @@ id action_text
 id actions
 id activity_chooser_view_content
 id add
+id addUrlBtn
 id alertTitle
 id always
 id async
@@ -713,6 +714,7 @@ id chronometer
 id collapseActionView
 id content
 id contentPanel
+id cpuText
 id custom
 id customPanel
 id decor_content_parent
@@ -726,10 +728,12 @@ id expand_activities_button
 id expanded_menu
 id forever
 id fragment_container_view_tag
+id gpuText
 id group_divider
 id hide_ime_id
 id home
 id homeAsUp
+id homePage
 id icon
 id icon_group
 id ifRoom
@@ -755,6 +759,7 @@ id parentPanel
 id progress_circular
 id progress_horizontal
 id radio
+id ramText
 id report_drawn
 id right_icon
 id right_side
@@ -773,6 +778,8 @@ id search_plate
 id search_src_text
 id search_voice_btn
 id select_dialog_listview
+id sessionsContainer
+id sessionsPage
 id shortcut
 id showCustom
 id showHome
@@ -783,11 +790,11 @@ id split_action_bar
 id src_atop
 id src_in
 id src_over
-id startBtn
-id stopBtn
 id submenuarrow
 id submit_area
+id tabHomeBtn
 id tabMode
+id tabSessionsBtn
 id tag_accessibility_actions
 id tag_accessibility_clickable_spans
 id tag_accessibility_heading
@@ -814,7 +821,6 @@ id topPanel
 id unchecked
 id uniform
 id up
-id urlInput
 id useLogo
 id view_tree_lifecycle_owner
 id view_tree_on_back_pressed_dispatcher_owner

@@ -1,6 +1,12 @@
 R_DEF: Internal format may change without notice
 local
-id startBtn
-id stopBtn
-id urlInput
+id addUrlBtn
+id cpuText
+id gpuText
+id homePage
+id ramText
+id sessionsContainer
+id sessionsPage
+id tabHomeBtn
+id tabSessionsBtn
 layout activity_main
