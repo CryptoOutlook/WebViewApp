@@ -1,0 +1,4 @@
+# Allow APKs in a dedicated releases folder (or outputs)
+!*.apk
+!apk/
+!apk/*.apk
