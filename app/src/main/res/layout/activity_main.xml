@@ -1,78 +1,234 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#05050A"
+    android:fitsSystemWindows="true"
+    android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="16dp">
 
-    <!-- Top 2-Tab Navigation -->
+    <!-- Header + Live Theme Switcher -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:layout_marginBottom="12dp">
+        android:paddingTop="4dp"
+        android:paddingBottom="12dp">
+
+        <TextView
+            android:id="@+id/appHeader"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="monospace"
+            android:text="// WEBVIEW HUD"
+            android:textColor="#00F5D4"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/themeBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:backgroundTint="#1E293B"
+            android:fontFamily="monospace"
+            android:text="UI: NEON"
+            android:textColor="#FFFFFF"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Top 2-Tab Navigation Bar -->
+    <LinearLayout
+        android:id="@+id/tabBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:background="#0D111C"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:padding="6dp">
 
         <Button
             android:id="@+id/tabHomeBtn"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
-            android:text="Home" />
+            android:backgroundTint="#00F5D4"
+            android:fontFamily="monospace"
+            android:text="[ HOME ]"
+            android:textColor="#05050A"
+            android:textStyle="bold" />
 
         <Button
             android:id="@+id/tabSessionsBtn"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:text="Sessions (5)" />
+            android:backgroundTint="#161B2B"
+            android:fontFamily="monospace"
+            android:text="[ SESSIONS: 5 ]"
+            android:textColor="#94A3B8"
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- PAGE 1: HOME (RAM / CPU / GPU) -->
+    <!-- PAGE 1: HOME -->
     <LinearLayout
         android:id="@+id/homePage"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:gravity="center"
         android:orientation="vertical"
-        android:padding="8dp">
+        android:padding="6dp">
 
-        <TextView
-            android:id="@+id/ramText"
+        <LinearLayout
+            android:id="@+id/ramCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Session RAM Usage: -- MB"
-            android:textSize="16sp"
-            android:layout_marginBottom="10dp" />
+            android:layout_marginBottom="16dp"
+            android:background="#0B0E17"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="20dp">
 
-        <TextView
-            android:id="@+id/cpuText"
+            <TextView
+                android:id="@+id/ramLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="SESSION MEMORY ALLOCATION"
+                android:textColor="#64748B"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/ramText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="10dp"
+                android:fontFamily="monospace"
+                android:text="RAM: 0.0 MB"
+                android:textColor="#00F5D4"
+                android:textSize="21sp"
+                android:textStyle="bold" />
+
+            <ProgressBar
+                android:id="@+id/ramBar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:max="100"
+                android:progress="15" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/cpuCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="CPU Usage: -- %"
-            android:textSize="16sp"
-            android:layout_marginBottom="10dp" />
+            android:layout_marginBottom="16dp"
+            android:background="#0B0E17"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="20dp">
 
-        <TextView
-            android:id="@+id/gpuText"
+            <TextView
+                android:id="@+id/cpuLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="CPU THREAD TELEMETRY"
+                android:textColor="#64748B"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/cpuText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="10dp"
+                android:fontFamily="monospace"
+                android:text="CPU: 0.0 %"
+                android:textColor="#00E676"
+                android:textSize="21sp"
+                android:textStyle="bold" />
+
+            <ProgressBar
+                android:id="@+id/cpuBar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:max="100"
+                android:progress="10" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/gpuCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="GPU Usage: -- %"
-            android:textSize="16sp" />
+            android:background="#0B0E17"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:id="@+id/gpuLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="GPU COMPOSITOR LOAD"
+                android:textColor="#64748B"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/gpuText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="10dp"
+                android:fontFamily="monospace"
+                android:text="GPU: 0.0 %"
+                android:textColor="#FF2A85"
+                android:textSize="21sp"
+                android:textStyle="bold" />
+
+            <ProgressBar
+                android:id="@+id/gpuBar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:max="100"
+                android:progress="5" />
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- PAGE 2: SESSIONS (5 Boxes + Add Button) -->
+    <!-- PAGE 2: SESSIONS -->
     <LinearLayout
         android:id="@+id/sessionsPage"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:gravity="center_horizontal"
         android:orientation="vertical"
         android:visibility="gone">
 
         <Button
             android:id="@+id/addUrlBtn"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="+ Add / Edit URL"
-            android:layout_marginBottom="8dp" />
+            android:layout_height="48dp"
+            android:layout_marginBottom="12dp"
+            android:backgroundTint="#FF2A85"
+            android:fontFamily="monospace"
+            android:text="+ CONFIGURE NODE URL"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <ScrollView
             android:layout_width="match_parent"
@@ -82,6 +238,7 @@
                 android:id="@+id/sessionsContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
                 android:orientation="vertical" />
         </ScrollView>
     </LinearLayout>

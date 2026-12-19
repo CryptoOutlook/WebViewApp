@@ -1,12 +1,25 @@
 R_DEF: Internal format may change without notice
 local
 id addUrlBtn
+id appHeader
+id cpuBar
+id cpuCard
+id cpuLabel
 id cpuText
+id gpuBar
+id gpuCard
+id gpuLabel
 id gpuText
 id homePage
+id ramBar
+id ramCard
+id ramLabel
 id ramText
+id rootLayout
 id sessionsContainer
 id sessionsPage
+id tabBar
 id tabHomeBtn
 id tabSessionsBtn
+id themeBtn
 layout activity_main

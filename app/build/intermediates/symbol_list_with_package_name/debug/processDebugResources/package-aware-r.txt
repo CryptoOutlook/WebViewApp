@@ -702,6 +702,7 @@ id add
 id addUrlBtn
 id alertTitle
 id always
+id appHeader
 id async
 id beginning
 id blocking
@@ -714,6 +715,9 @@ id chronometer
 id collapseActionView
 id content
 id contentPanel
+id cpuBar
+id cpuCard
+id cpuLabel
 id cpuText
 id custom
 id customPanel
@@ -728,6 +732,9 @@ id expand_activities_button
 id expanded_menu
 id forever
 id fragment_container_view_tag
+id gpuBar
+id gpuCard
+id gpuLabel
 id gpuText
 id group_divider
 id hide_ime_id
@@ -759,10 +766,14 @@ id parentPanel
 id progress_circular
 id progress_horizontal
 id radio
+id ramBar
+id ramCard
+id ramLabel
 id ramText
 id report_drawn
 id right_icon
 id right_side
+id rootLayout
 id screen
 id scrollIndicatorDown
 id scrollIndicatorUp
@@ -792,6 +803,7 @@ id src_in
 id src_over
 id submenuarrow
 id submit_area
+id tabBar
 id tabHomeBtn
 id tabMode
 id tabSessionsBtn
@@ -812,6 +824,7 @@ id text
 id text2
 id textSpacerNoButtons
 id textSpacerNoTitle
+id themeBtn
 id time
 id title
 id titleDividerNoCustom
