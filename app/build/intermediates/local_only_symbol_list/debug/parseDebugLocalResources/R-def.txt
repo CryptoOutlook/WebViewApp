@@ -1,20 +1,23 @@
 R_DEF: Internal format may change without notice
 local
+id activeNodesCard
+id activeNodesCount
+id activeNodesTitle
 id addUrlBtn
 id appHeader
 id cpuBar
 id cpuCard
-id cpuLabel
 id cpuText
+id cpuValueText
 id gpuBar
 id gpuCard
-id gpuLabel
 id gpuText
+id gpuValueText
 id homePage
 id ramBar
 id ramCard
-id ramLabel
 id ramText
+id ramValueText
 id rootLayout
 id sessionsContainer
 id sessionsPage

@@ -697,6 +697,9 @@ id action_mode_bar_stub
 id action_mode_close_button
 id action_text
 id actions
+id activeNodesCard
+id activeNodesCount
+id activeNodesTitle
 id activity_chooser_view_content
 id add
 id addUrlBtn
@@ -717,8 +720,8 @@ id content
 id contentPanel
 id cpuBar
 id cpuCard
-id cpuLabel
 id cpuText
+id cpuValueText
 id custom
 id customPanel
 id decor_content_parent
@@ -734,8 +737,8 @@ id forever
 id fragment_container_view_tag
 id gpuBar
 id gpuCard
-id gpuLabel
 id gpuText
+id gpuValueText
 id group_divider
 id hide_ime_id
 id home
@@ -768,8 +771,8 @@ id progress_horizontal
 id radio
 id ramBar
 id ramCard
-id ramLabel
 id ramText
+id ramValueText
 id report_drawn
 id right_icon
 id right_side
