@@ -1,6 +1,18 @@
 [
     {
+        "merged": "com.example.webviewapp-debug-28:/drawable_ic_wifi.xml.flat",
+        "source": "com.example.webviewapp-main-30:/drawable/ic_wifi.xml"
+    },
+    {
+        "merged": "com.example.webviewapp-debug-28:/drawable_ic_mobile_data.xml.flat",
+        "source": "com.example.webviewapp-main-30:/drawable/ic_mobile_data.xml"
+    },
+    {
         "merged": "com.example.webviewapp-debug-28:/layout_activity_main.xml.flat",
         "source": "com.example.webviewapp-main-30:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.example.webviewapp-debug-28:/drawable_ic_settings_sliders.xml.flat",
+        "source": "com.example.webviewapp-main-30:/drawable/ic_settings_sliders.xml"
     }
 ]

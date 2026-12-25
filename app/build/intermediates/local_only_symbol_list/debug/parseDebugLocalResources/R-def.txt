@@ -1,5 +1,8 @@
 R_DEF: Internal format may change without notice
 local
+drawable ic_mobile_data
+drawable ic_settings_sliders
+drawable ic_wifi
 id activeNodesCard
 id activeNodesCount
 id activeNodesDetails
@@ -14,6 +17,7 @@ id batteryTitle
 id cpuBar
 id cpuCard
 id cpuDetailText
+id cpuGpuRow
 id cpuText
 id cpuValueText
 id gpuBar

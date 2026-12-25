@@ -9,7 +9,7 @@
     <!-- ┌──────────────────────────────────────────────────────────┐ -->
     <!-- │  TOP HEADER BAR                                          │ -->
     <!-- │  Shows the unified "WebPulse" title on the left and the  │ -->
-    <!-- │  ⚙️ Settings button on the right.                        │ -->
+    <!-- │  custom vector sliders Settings icon on the right.       │ -->
     <!-- └──────────────────────────────────────────────────────────┘ -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -29,13 +29,13 @@
             android:textSize="22sp"
             android:textStyle="bold" />
 
-        <Button
+        <ImageButton
             android:id="@+id/settingsBtn"
             android:layout_width="42dp"
             android:layout_height="40dp"
-            android:text="⚙️"
-            android:textAllCaps="false"
-            android:textSize="17sp" />
+            android:contentDescription="Settings"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_settings_sliders" />
     </LinearLayout>
 
     <!-- ┌──────────────────────────────────────────────────────────┐ -->
@@ -192,6 +192,7 @@
 
             <!-- 3. Compact 2-Column Row: CPU (left) + GPU (right) -->
             <LinearLayout
+                android:id="@+id/cpuGpuRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
@@ -336,7 +337,7 @@
                     <Button
                         android:id="@+id/netAnyBtn"
                         android:layout_width="0dp"
-                        android:layout_height="34dp"
+                        android:layout_height="36dp"
                         android:layout_weight="1"
                         android:layout_marginEnd="6dp"
                         android:text="Any"
@@ -346,9 +347,10 @@
                     <Button
                         android:id="@+id/netWifiBtn"
                         android:layout_width="0dp"
-                        android:layout_height="34dp"
+                        android:layout_height="36dp"
                         android:layout_weight="1"
                         android:layout_marginEnd="6dp"
+                        android:paddingHorizontal="10dp"
                         android:text="Wi-Fi"
                         android:textAllCaps="false"
                         android:textSize="12sp" />
@@ -356,8 +358,9 @@
                     <Button
                         android:id="@+id/netMobileBtn"
                         android:layout_width="0dp"
-                        android:layout_height="34dp"
+                        android:layout_height="36dp"
                         android:layout_weight="1"
+                        android:paddingHorizontal="10dp"
                         android:text="Mobile"
                         android:textAllCaps="false"
                         android:textSize="12sp" />
@@ -456,7 +459,6 @@
             android:textSize="14sp"
             android:textStyle="bold" />
 
-        <!-- Batch Controls: Start All / Stop All -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -499,4 +501,3 @@
         </ScrollView>
     </LinearLayout>
 </LinearLayout>
-

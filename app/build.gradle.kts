@@ -3,6 +3,12 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// ┌──────────────────────────────────────────────────────────┐
+// │  APP BUILD & VERSION SETTINGS                            │
+// │  Sets the app version (1.2.1), turns on BuildConfig so   │
+// │  the app can read your version and developer name, and   │
+// │  stores your name for the About section.                 │
+// └──────────────────────────────────────────────────────────┘
 android {
     namespace = "com.example.webviewapp"
     compileSdk = 35
@@ -11,14 +17,24 @@ android {
         applicationId = "com.example.webviewapp"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "v1.2.0-dev_01"
+        versionCode = 4
+        versionName = "1.2.1"
+
+        // Replace "Your Name" below with your actual name
+        buildConfigField("String", "DEVELOPER_NAME", "\"Vamsi Krishna B\"")
+    }
+
+    // Turns on BuildConfig generation so Kotlin files can read
+    // BuildConfig.VERSION_NAME and BuildConfig.DEVELOPER_NAME
+    buildFeatures {
+        buildConfig = true
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
     kotlinOptions {
         jvmTarget = "17"
     }

@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -23,7 +24,7 @@ import androidx.core.view.WindowInsetsCompat
 // │  INTERACTIVE PREVIEW SCREEN                              │
 // │  Opens a visible browser window for any worker so you    │
 // │  can sign into accounts, solve CAPTCHAs, or verify the   │
-// │  page. Logins and cookies are shared with the background.│
+// │  page. Also follows your Font & Keep Screen On settings. │
 // └──────────────────────────────────────────────────────────┘
 class PreviewActivity : AppCompatActivity() {
 
@@ -42,8 +43,13 @@ class PreviewActivity : AppCompatActivity() {
 
         val storage = SessionStorage(this)
         val theme = ThemeConfig.get(storage.getThemeIndex())
+        val display = ThemeConfig.getDisplayConfig(this, storage, theme)
         val workerName = intent.getStringExtra(EXTRA_WORKER_NAME) ?: "Worker"
         val targetUrl = intent.getStringExtra(EXTRA_URL) ?: "https://example.com"
+
+        if (storage.getKeepScreenOn()) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -62,7 +68,6 @@ class PreviewActivity : AppCompatActivity() {
             insets
         }
 
-        // Top Bar: Back button, Worker Name & URL, and Reload button
         val topBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -73,7 +78,7 @@ class PreviewActivity : AppCompatActivity() {
         val backBtn = Button(this).apply {
             text = "←"
             textSize = 16f
-            typeface = Typeface.create(theme.typeface, Typeface.BOLD)
+            typeface = Typeface.create(display.typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
             background = ThemeConfig.pillDrawable(Color.parseColor("#1E293B"), dpF(8))
             layoutParams = LinearLayout.LayoutParams(dp(42), dp(38))
@@ -89,17 +94,17 @@ class PreviewActivity : AppCompatActivity() {
 
         val nameView = TextView(this).apply {
             text = workerName
-            textSize = 14f
-            typeface = Typeface.create(theme.typeface, Typeface.BOLD)
+            textSize = 14f * display.fontScale
+            typeface = Typeface.create(display.typeface, Typeface.BOLD)
             setTextColor(theme.accentColor)
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }
 
         val urlView = TextView(this).apply {
-            text = targetUrl
-            textSize = 11f
-            typeface = theme.typeface
+            text = ThemeConfig.formatVisibleUrl(targetUrl, storage.getPrivacyMode())
+            textSize = 11f * display.fontScale
+            typeface = display.typeface
             setTextColor(Color.parseColor("#94A3B8"))
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
@@ -111,7 +116,7 @@ class PreviewActivity : AppCompatActivity() {
         val reloadBtn = Button(this).apply {
             text = "↻"
             textSize = 16f
-            typeface = Typeface.create(theme.typeface, Typeface.BOLD)
+            typeface = Typeface.create(display.typeface, Typeface.BOLD)
             setTextColor(theme.textOnAccent)
             background = ThemeConfig.pillDrawable(theme.accentColor, dpF(8))
             layoutParams = LinearLayout.LayoutParams(dp(42), dp(38))
@@ -145,7 +150,8 @@ class PreviewActivity : AppCompatActivity() {
             }
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
-                    urlView.text = url ?: targetUrl
+                    val visible = url ?: targetUrl
+                    urlView.text = ThemeConfig.formatVisibleUrl(visible, storage.getPrivacyMode())
                     CookieManager.getInstance().flush()
                 }
             }
@@ -174,4 +180,3 @@ class PreviewActivity : AppCompatActivity() {
         super.onDestroy()
     }
 }
-

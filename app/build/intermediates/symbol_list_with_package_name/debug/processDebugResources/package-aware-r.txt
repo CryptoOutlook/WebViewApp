@@ -624,6 +624,9 @@ drawable ic_call_answer_video
 drawable ic_call_answer_video_low
 drawable ic_call_decline
 drawable ic_call_decline_low
+drawable ic_mobile_data
+drawable ic_settings_sliders
+drawable ic_wifi
 drawable notification_action_background
 drawable notification_bg
 drawable notification_bg_low
@@ -727,6 +730,7 @@ id contentPanel
 id cpuBar
 id cpuCard
 id cpuDetailText
+id cpuGpuRow
 id cpuText
 id cpuValueText
 id custom

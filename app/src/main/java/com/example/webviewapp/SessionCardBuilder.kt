@@ -14,9 +14,9 @@ import android.widget.ToggleButton
 
 // ┌──────────────────────────────────────────────────────────┐
 // │  SESSION CARD BUILDER                                    │
-// │  Creates each Worker card on the Sessions tab with its   │
-// │  custom name, real page-load status badge, clickable     │
-// │  URL, Preview, Start, Stop, and Auto-Start controls.     │
+// │  Creates each Worker card on the Sessions tab, applying  │
+// │  your Font Style, Font Size, Display Density, Card       │
+// │  Corner Shape, and Privacy Mode (URL masking).           │
 // └──────────────────────────────────────────────────────────┘
 object SessionCardBuilder {
 
@@ -27,6 +27,8 @@ object SessionCardBuilder {
         status: NodeLoadStatus,
         isAutoStart: Boolean,
         theme: AppTheme,
+        display: DisplayConfig,
+        privacyMode: Boolean,
         onEditUrl: () -> Unit,
         onPreview: () -> Unit,
         onStart: () -> Unit,
@@ -41,20 +43,24 @@ object SessionCardBuilder {
             NodeLoadStatus.STOPPED -> Color.parseColor("#263042")
         }
 
+        val padH = context.dp((16 * display.densityScale).toInt())
+        val padV = context.dp((14 * display.densityScale).toInt())
+        val gapBottom = context.dp((12 * display.densityScale).toInt())
+
         val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(context.dp(16), context.dp(14), context.dp(16), context.dp(14))
+            setPadding(padH, padV, padH, padV)
             elevation = context.dpF(6)
             ThemeConfig.styleCard(
                 this,
                 theme.cardColor,
                 borderColor,
-                context.dpF(theme.cornerRadiusDp)
+                context.dpF(display.cornerRadiusDp)
             )
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(0, 0, 0, context.dp(12)) }
+            ).apply { setMargins(0, 0, 0, gapBottom) }
         }
 
         // Top row: Custom Worker Name on the left, live status pill on the right
@@ -69,8 +75,8 @@ object SessionCardBuilder {
 
         val nameLabel = TextView(context).apply {
             text = workerName
-            textSize = 14f
-            typeface = Typeface.create(theme.typeface, Typeface.BOLD)
+            textSize = 14f * display.fontScale
+            typeface = Typeface.create(display.typeface, Typeface.BOLD)
             setTextColor(theme.accentColor)
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
@@ -87,8 +93,8 @@ object SessionCardBuilder {
 
         val statusBadge = TextView(context).apply {
             text = badgeText
-            textSize = 11f
-            typeface = Typeface.create(theme.typeface, Typeface.BOLD)
+            textSize = 11f * display.fontScale
+            typeface = Typeface.create(display.typeface, Typeface.BOLD)
             setTextColor(badgeTextColor)
             setPadding(context.dp(10), context.dp(4), context.dp(10), context.dp(4))
             background = GradientDrawable().apply {
@@ -100,47 +106,46 @@ object SessionCardBuilder {
         headerRow.addView(nameLabel)
         headerRow.addView(statusBadge)
 
-        // Website URL (tap anytime to rename worker or change its link)
+        // Website URL (masked when Privacy Mode is on; tap anytime to edit)
         val urlText = TextView(context).apply {
-            text = url
-            textSize = 13f
+            text = ThemeConfig.formatVisibleUrl(url, privacyMode)
+            textSize = 13f * display.fontScale
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
-            typeface = theme.typeface
+            typeface = display.typeface
             setTextColor(Color.parseColor("#CBD5E1"))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(0, context.dp(6), 0, context.dp(12)) }
+            ).apply { setMargins(0, context.dp(6), 0, context.dp((12 * display.densityScale).toInt())) }
             setOnClickListener { onEditUrl() }
         }
 
-        // Thin divider line above the action buttons
         val divider = View(context).apply {
             setBackgroundColor(Color.parseColor("#1E293B"))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 context.dp(1)
-            ).apply { setMargins(0, 0, 0, context.dp(10)) }
+            ).apply { setMargins(0, 0, 0, context.dp((10 * display.densityScale).toInt())) }
         }
 
-        // Equal-width row: Preview, Start, Stop, and Auto-Start
         val btnRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
 
+        val btnHeight = context.dp((38 * display.densityScale).toInt())
         fun buttonLayoutParams(endMarginDp: Int) = LinearLayout.LayoutParams(
             0,
-            context.dp(38),
+            btnHeight,
             1f
         ).apply { setMargins(0, 0, context.dp(endMarginDp), 0) }
 
         val previewBtn = Button(context).apply {
             text = "Preview"
             isAllCaps = false
-            typeface = Typeface.create(theme.typeface, Typeface.BOLD)
-            textSize = 11f
+            typeface = Typeface.create(display.typeface, Typeface.BOLD)
+            textSize = 11f * display.fontScale
             setTextColor(Color.WHITE)
             background = ThemeConfig.pillDrawable(Color.parseColor("#334155"), context.dpF(8))
             layoutParams = buttonLayoutParams(6)
@@ -150,8 +155,8 @@ object SessionCardBuilder {
         val startBtn = Button(context).apply {
             text = if (isRunning) "Reload" else "Start"
             isAllCaps = false
-            typeface = Typeface.create(theme.typeface, Typeface.BOLD)
-            textSize = 12f
+            typeface = Typeface.create(display.typeface, Typeface.BOLD)
+            textSize = 12f * display.fontScale
             setTextColor(theme.textOnAccent)
             background = ThemeConfig.pillDrawable(theme.activeColor, context.dpF(8))
             layoutParams = buttonLayoutParams(6)
@@ -161,22 +166,20 @@ object SessionCardBuilder {
         val stopBtn = Button(context).apply {
             text = "Stop"
             isAllCaps = false
-            typeface = Typeface.create(theme.typeface, Typeface.BOLD)
-            textSize = 12f
+            typeface = Typeface.create(display.typeface, Typeface.BOLD)
+            textSize = 12f * display.fontScale
             setTextColor(Color.WHITE)
             background = ThemeConfig.pillDrawable(theme.stopColor, context.dpF(8))
             layoutParams = buttonLayoutParams(6)
             setOnClickListener { onStop() }
-            isEnabled = isRunning
-            alpha = if (isRunning) 1f else 0.45f
         }
 
         val autoToggle = ToggleButton(context).apply {
             textOff = "Auto: Off"
             textOn = "Auto: On"
             isAllCaps = false
-            typeface = Typeface.create(theme.typeface, Typeface.BOLD)
-            textSize = 11f
+            typeface = Typeface.create(display.typeface, Typeface.BOLD)
+            textSize = 11f * display.fontScale
             isChecked = isAutoStart
             setTextColor(
                 if (isChecked && !theme.useWhiteTextOnAccent) Color.parseColor("#05050A")
@@ -203,4 +206,3 @@ object SessionCardBuilder {
         return card
     }
 }
-
