@@ -2,6 +2,8 @@ R_DEF: Internal format may change without notice
 local
 id activeNodesCard
 id activeNodesCount
+id activeNodesDetails
+id activeNodesExpandHint
 id activeNodesTitle
 id addUrlBtn
 id appHeader
@@ -16,6 +18,7 @@ id gpuValueText
 id homePage
 id ramBar
 id ramCard
+id ramDetailText
 id ramText
 id ramValueText
 id rootLayout

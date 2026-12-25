@@ -699,6 +699,8 @@ id action_text
 id actions
 id activeNodesCard
 id activeNodesCount
+id activeNodesDetails
+id activeNodesExpandHint
 id activeNodesTitle
 id activity_chooser_view_content
 id add
@@ -771,6 +773,7 @@ id progress_horizontal
 id radio
 id ramBar
 id ramCard
+id ramDetailText
 id ramText
 id ramValueText
 id report_drawn
