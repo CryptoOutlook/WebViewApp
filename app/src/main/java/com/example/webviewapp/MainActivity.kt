@@ -35,9 +35,10 @@ import androidx.core.view.WindowInsetsCompat
 import java.util.Locale
 
 // ┌──────────────────────────────────────────────────────────┐
-// │  MAIN SCREEN CONTROLLER                                  │
-// │  Connects the Dashboard stats, Theme Switcher, Network   │
-// │  controls, Battery exemption, and the 5 Session cards.   │
+// │  MAIN SCREEN CONTROLLER (WebPulse)                       │
+// │  Connects the Dashboard stats, Settings page, Preview    │
+// │  screen, Network & Speed Test, Battery exemption, and    │
+// │  the 5 customizable Worker cards.                        │
 // └──────────────────────────────────────────────────────────┘
 class MainActivity : AppCompatActivity() {
 
@@ -49,10 +50,12 @@ class MainActivity : AppCompatActivity() {
     )
 
     private val maxSessions = 5
+    private val workerNames = MutableList(maxSessions) { "Worker 0${it + 1}" }
     private val urls = MutableList(maxSessions) { "https://example.com" }
     private val autoStarts = MutableList(maxSessions) { false }
 
     private var currentThemeIndex = 0
+    private var showDashboardIcons = false
     private var currentNetworkMode = NetworkMode.ANY
     private var onSessionsTab = false
     private var isSessionsExpanded = false
@@ -75,28 +78,28 @@ class MainActivity : AppCompatActivity() {
 
     // ┌──────────────────────────────────────────────────────────┐
     // │  LIVE AUTO-REFRESH LOOP                                  │
-    // │  Updates RAM, CPU, GPU, and node timers every 2 seconds  │
-    // │  while the app is open on your screen.                   │
+    // │  Updates RAM, CPU, GPU, load status, and worker timers   │
+    // │  every 2 seconds while the app is open on your screen.   │
     // └──────────────────────────────────────────────────────────┘
     private val refreshHandler = Handler(Looper.getMainLooper())
     private val refreshRunnable = object : Runnable {
         override fun run() {
             sampleAppCpuUsage()
             updateDashboardStats(ThemeConfig.get(currentThemeIndex))
+            if (onSessionsTab) renderSessionCards()
             refreshHandler.postDelayed(this, 2000L)
         }
     }
 
     // ┌──────────────────────────────────────────────────────────┐
     // │  APP STARTUP                                             │
-    // │  Loads saved URLs, theme, and network choice, starts any │
-    // │  Auto-Start nodes, and wires up all buttons.             │
+    // │  Loads saved worker names, URLs, theme, and network      │
+    // │  choice, starts Auto-Start workers, and wires buttons.   │
     // └──────────────────────────────────────────────────────────┘
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // Keeps content safely below the phone's status bar and camera cutout
         val rootLayout = findViewById<LinearLayout>(R.id.rootLayout)
         val basePadding = dp(16)
         ViewCompat.setOnApplyWindowInsetsListener(rootLayout) { view, insets ->
@@ -118,10 +121,12 @@ class MainActivity : AppCompatActivity() {
         networkManager = NetworkManager(this)
 
         currentThemeIndex = storage.getThemeIndex()
+        showDashboardIcons = storage.getDashboardIconsEnabled()
         val savedNetIndex = storage.getNetworkModeIndex().coerceIn(0, NetworkMode.entries.lastIndex)
         currentNetworkMode = NetworkMode.entries[savedNetIndex]
 
         for (i in 0 until maxSessions) {
+            workerNames[i] = storage.getWorkerName(i)
             urls[i] = storage.getUrl(i)
             autoStarts[i] = storage.getAutoStart(i)
             if (autoStarts[i] && !WebViewBackgroundService.activeStartTimes.containsKey(i)) {
@@ -137,17 +142,15 @@ class MainActivity : AppCompatActivity() {
         val sessionsPage = findViewById<View>(R.id.sessionsPage)
         sessionsContainer = findViewById(R.id.sessionsContainer)
 
-        // Tap the Active Sessions card to expand or hide per-node details
+        // Tap the Active Workers card to expand or hide per-worker details
         findViewById<LinearLayout>(R.id.activeNodesCard).setOnClickListener {
             isSessionsExpanded = !isSessionsExpanded
             updateDashboardStats(ThemeConfig.get(currentThemeIndex))
         }
 
-        // Cycle through the 4 UI themes (Neon, Slate, Server, Icons)
-        findViewById<Button>(R.id.themeBtn).setOnClickListener {
-            currentThemeIndex = ThemeConfig.nextIndex(currentThemeIndex)
-            storage.saveThemeIndex(currentThemeIndex)
-            applyTheme()
+        // Open the dedicated Settings page
+        findViewById<Button>(R.id.settingsBtn).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
         }
 
         // Switch between Dashboard and Sessions tabs
@@ -169,6 +172,25 @@ class MainActivity : AppCompatActivity() {
             openUrlDialog(preselectedSlot = 0)
         }
 
+        // Batch Controls: Start All & Stop All workers
+        findViewById<Button>(R.id.startAllBtn).setOnClickListener {
+            for (i in 0 until maxSessions) {
+                startNodeService(i, urls[i])
+            }
+            updateDashboardStats(ThemeConfig.get(currentThemeIndex))
+            renderSessionCards()
+        }
+
+        findViewById<Button>(R.id.stopAllBtn).setOnClickListener {
+            for (i in 0 until maxSessions) {
+                if (WebViewBackgroundService.activeStartTimes.containsKey(i)) {
+                    stopNodeService(i)
+                }
+            }
+            updateDashboardStats(ThemeConfig.get(currentThemeIndex))
+            renderSessionCards()
+        }
+
         // Network Mode buttons (Any / Wi-Fi / Mobile)
         findViewById<Button>(R.id.netAnyBtn).setOnClickListener { switchNetworkMode(NetworkMode.ANY) }
         findViewById<Button>(R.id.netWifiBtn).setOnClickListener { switchNetworkMode(NetworkMode.WIFI_ONLY) }
@@ -184,11 +206,13 @@ class MainActivity : AppCompatActivity() {
 
     // ┌──────────────────────────────────────────────────────────┐
     // │  PAUSE & RESUME LIFECYCLE                                │
-    // │  Starts live screen timers when you open the app and     │
-    // │  pauses them when you leave so battery isn't wasted.     │
+    // │  Reloads any theme/icon changes made in Settings and     │
+    // │  pauses live timers when you leave the screen.           │
     // └──────────────────────────────────────────────────────────┘
     override fun onResume() {
         super.onResume()
+        currentThemeIndex = storage.getThemeIndex()
+        showDashboardIcons = storage.getDashboardIconsEnabled()
         startFrameMetricsTracking()
         applyTheme()
         refreshHandler.post(refreshRunnable)
@@ -205,11 +229,6 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  SWITCH NETWORK MODE (Any / Wi-Fi / Mobile Data)         │
-    // │  Saves your choice and tells the app which internet      │
-    // │  connection to use—even forcing Mobile Data over Wi-Fi.  │
-    // └──────────────────────────────────────────────────────────┘
     private fun switchNetworkMode(mode: NetworkMode) {
         currentNetworkMode = mode
         storage.saveNetworkModeIndex(mode.ordinal)
@@ -219,10 +238,6 @@ class MainActivity : AppCompatActivity() {
         updateDashboardStats(ThemeConfig.get(currentThemeIndex))
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  RUN INTERNET SPEED TEST                                 │
-    // │  Tests ping and download speed on the active connection. │
-    // └──────────────────────────────────────────────────────────┘
     private fun runSpeedTest() {
         if (isSpeedTesting) return
         isSpeedTesting = true
@@ -242,11 +257,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  BATTERY EXEMPTION PROMPT                                │
-    // │  Asks Android to let this app stay awake in the          │
-    // │  background without Doze mode slowing it down.           │
-    // └──────────────────────────────────────────────────────────┘
     @SuppressLint("BatteryLife")
     private fun requestBatteryUnrestricted() {
         val pm = getSystemService(POWER_SERVICE) as PowerManager
@@ -263,11 +273,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  GPU / RENDER SPEED MONITOR                              │
-    // │  Measures how long it takes the phone to draw each frame │
-    // │  of this app's screen compared to the display budget.    │
-    // └──────────────────────────────────────────────────────────┘
     private fun startFrameMetricsTracking() {
         if (frameMetricsListener != null) return
         val thread = HandlerThread("FrameMetricsThread").apply { start() }
@@ -299,11 +304,6 @@ class MainActivity : AppCompatActivity() {
         frameMetricsThread = null
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  APP CPU MONITOR                                         │
-    // │  Calculates what percentage of the phone's processor     │
-    // │  this app is currently using.                            │
-    // └──────────────────────────────────────────────────────────┘
     private fun sampleAppCpuUsage() {
         val nowWall = SystemClock.elapsedRealtime()
         val nowCpu = Process.getElapsedCpuTime()
@@ -318,15 +318,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  START & STOP BACKGROUND NODES                           │
-    // │  Sends commands to WebViewBackgroundService to launch or │
-    // │  close an individual node (0 to 4).                      │
-    // └──────────────────────────────────────────────────────────┘
     private fun startNodeService(slot: Int, url: String) {
         if (!WebViewBackgroundService.activeStartTimes.containsKey(slot)) {
             WebViewBackgroundService.activeStartTimes[slot] = System.currentTimeMillis()
         }
+        WebViewBackgroundService.nodeStatuses[slot] = NodeLoadStatus.LOADING
         val intent = Intent(this, WebViewBackgroundService::class.java).apply {
             action = WebViewBackgroundService.ACTION_START
             putExtra(WebViewBackgroundService.EXTRA_SLOT, slot)
@@ -337,6 +333,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun stopNodeService(slot: Int) {
         WebViewBackgroundService.activeStartTimes.remove(slot)
+        WebViewBackgroundService.nodeStatuses.remove(slot)
         val intent = Intent(this, WebViewBackgroundService::class.java).apply {
             action = WebViewBackgroundService.ACTION_STOP
             putExtra(WebViewBackgroundService.EXTRA_SLOT, slot)
@@ -361,8 +358,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openUrlDialog(preselectedSlot: Int) {
-        UrlDialogHelper.show(this, urls, preselectedSlot) { slot, url ->
+        UrlDialogHelper.show(this, workerNames, urls, preselectedSlot) { slot, customName, url ->
+            workerNames[slot] = customName
             urls[slot] = url
+            storage.saveWorkerName(slot, customName)
             storage.saveUrl(slot, url)
             if (WebViewBackgroundService.activeStartTimes.containsKey(slot)) {
                 startNodeService(slot, url)
@@ -373,8 +372,8 @@ class MainActivity : AppCompatActivity() {
 
     // ┌──────────────────────────────────────────────────────────┐
     // │  APPLY ACTIVE THEME                                      │
-    // │  Paints the screen background, header, tabs, Dashboard   │
-    // │  cards, and Session cards using the selected theme.      │
+    // │  Keeps "WebPulse" consistent and applies the selected    │
+    // │  color palette, font, and Dashboard Icon preference.     │
     // └──────────────────────────────────────────────────────────┘
     private fun applyTheme() {
         val theme = ThemeConfig.get(currentThemeIndex)
@@ -385,23 +384,19 @@ class MainActivity : AppCompatActivity() {
         ThemeConfig.styleCard(tabBar, theme.cardColor, Color.parseColor("#263042"), dpF(14))
 
         findViewById<TextView>(R.id.appHeader).apply {
-            text = theme.headerTitle
+            text = ThemeConfig.APP_TITLE
             setTextColor(theme.accentColor)
             typeface = Typeface.create(theme.typeface, Typeface.BOLD)
         }
 
-        findViewById<Button>(R.id.themeBtn).apply {
-            text = theme.buttonLabel
-            isAllCaps = false
-            setTextColor(Color.WHITE)
+        findViewById<Button>(R.id.settingsBtn).apply {
             background = ThemeConfig.pillDrawable(theme.cardColor, dpF(10))
-            typeface = Typeface.create(theme.typeface, Typeface.BOLD)
         }
 
         val tabHome = findViewById<Button>(R.id.tabHomeBtn)
         val tabSess = findViewById<Button>(R.id.tabSessionsBtn)
-        tabHome.text = if (theme.useDashboardIcons) "📊 Dashboard" else "Dashboard"
-        tabSess.text = if (theme.useDashboardIcons) "🔌 Sessions" else "Sessions"
+        tabHome.text = if (showDashboardIcons) "📊 Dashboard" else "Dashboard"
+        tabSess.text = if (showDashboardIcons) "🔌 Sessions" else "Sessions"
 
         val activeTab = if (onSessionsTab) tabSess else tabHome
         val idleTab = if (onSessionsTab) tabHome else tabSess
@@ -417,9 +412,23 @@ class MainActivity : AppCompatActivity() {
         updateDashboardStats(theme)
 
         findViewById<Button>(R.id.addUrlBtn).apply {
-            text = if (theme.useDashboardIcons) "➕ Configure Node URL" else "+ Configure Node URL"
+            text = if (showDashboardIcons) "➕ Configure Worker" else "+ Configure Worker"
             background = ThemeConfig.pillDrawable(theme.accentColor, dpF(12))
             setTextColor(theme.textOnAccent)
+            typeface = Typeface.create(theme.typeface, Typeface.BOLD)
+        }
+
+        findViewById<Button>(R.id.startAllBtn).apply {
+            text = if (showDashboardIcons) "▶ Start All" else "Start All"
+            background = ThemeConfig.pillDrawable(theme.activeColor, dpF(10))
+            setTextColor(theme.textOnAccent)
+            typeface = Typeface.create(theme.typeface, Typeface.BOLD)
+        }
+
+        findViewById<Button>(R.id.stopAllBtn).apply {
+            text = if (showDashboardIcons) "⏹ Stop All" else "Stop All"
+            background = ThemeConfig.pillDrawable(theme.stopColor, dpF(10))
+            setTextColor(Color.WHITE)
             typeface = Typeface.create(theme.typeface, Typeface.BOLD)
         }
 
@@ -429,13 +438,13 @@ class MainActivity : AppCompatActivity() {
     // ┌──────────────────────────────────────────────────────────┐
     // │  UPDATE DASHBOARD CARDS                                  │
     // │  Refreshes all 5 Dashboard sections with live numbers    │
-    // │  for Sessions, RAM, CPU, GPU, Network, and Battery.      │
+    // │  for Workers, RAM, CPU, GPU, Network, and Battery.       │
     // └──────────────────────────────────────────────────────────┘
     private fun updateDashboardStats(theme: AppTheme) {
         val activeMap = WebViewBackgroundService.activeStartTimes
         val runningCount = activeMap.size
 
-        // 1. Active Sessions Card
+        // 1. Active Workers Card
         ThemeConfig.styleCard(
             findViewById(R.id.activeNodesCard),
             theme.cardColor,
@@ -443,7 +452,7 @@ class MainActivity : AppCompatActivity() {
             dpF(theme.cornerRadiusDp)
         )
         findViewById<TextView>(R.id.activeNodesTitle).apply {
-            text = if (theme.useDashboardIcons) "⚡ ACTIVE SESSIONS" else "ACTIVE SESSIONS"
+            text = if (showDashboardIcons) "⚡ ACTIVE WORKERS" else "ACTIVE WORKERS"
             setTextColor(Color.parseColor("#94A3B8"))
             typeface = theme.typeface
         }
@@ -453,7 +462,7 @@ class MainActivity : AppCompatActivity() {
             typeface = Typeface.create(theme.typeface, Typeface.BOLD)
         }
         findViewById<TextView>(R.id.activeNodesCount).apply {
-            text = "$runningCount / $maxSessions Nodes Running"
+            text = "$runningCount / $maxSessions Workers Active"
             setTextColor(theme.accentColor)
             typeface = Typeface.create(theme.typeface, Typeface.BOLD)
         }
@@ -469,7 +478,7 @@ class MainActivity : AppCompatActivity() {
         styleStatCard(
             R.id.ramCard, R.id.ramText, R.id.ramValueText, R.id.ramBar,
             ram.percent, theme.cardColor, theme.accentColor, theme,
-            if (theme.useDashboardIcons) "🧠 RAM USAGE" else "RAM USAGE"
+            if (showDashboardIcons) "🧠 RAM USAGE" else "RAM USAGE"
         )
         findViewById<TextView>(R.id.ramDetailText).apply {
             text = String.format(
@@ -487,7 +496,7 @@ class MainActivity : AppCompatActivity() {
         styleStatCard(
             R.id.cpuCard, R.id.cpuText, R.id.cpuValueText, R.id.cpuBar,
             currentCpuPercent, theme.cardColor, theme.activeColor, theme,
-            if (theme.useDashboardIcons) "⚙️ CPU" else "CPU"
+            if (showDashboardIcons) "⚙️ CPU" else "CPU"
         )
         findViewById<TextView>(R.id.cpuDetailText).apply {
             text = "App Process"
@@ -498,7 +507,7 @@ class MainActivity : AppCompatActivity() {
         styleStatCard(
             R.id.gpuCard, R.id.gpuText, R.id.gpuValueText, R.id.gpuBar,
             currentGpuPercent, theme.cardColor, theme.stopColor, theme,
-            if (theme.useDashboardIcons) "🎨 GPU" else "GPU"
+            if (showDashboardIcons) "🎨 GPU" else "GPU"
         )
         findViewById<TextView>(R.id.gpuDetailText).apply {
             text = String.format(Locale.US, "%.1f ms / frame", lastFrameMs)
@@ -514,7 +523,7 @@ class MainActivity : AppCompatActivity() {
             dpF(theme.cornerRadiusDp)
         )
         findViewById<TextView>(R.id.networkTitle).apply {
-            text = if (theme.useDashboardIcons) "🌐 NETWORK & SPEED" else "NETWORK & SPEED"
+            text = if (showDashboardIcons) "🌐 NETWORK & SPEED" else "NETWORK & SPEED"
             setTextColor(theme.accentColor)
             typeface = Typeface.create(theme.typeface, Typeface.BOLD)
         }
@@ -529,18 +538,18 @@ class MainActivity : AppCompatActivity() {
         }
 
         styleModeButton(R.id.netAnyBtn, currentNetworkMode == NetworkMode.ANY, theme,
-            if (theme.useDashboardIcons) "🌐 Any" else "Any")
+            if (showDashboardIcons) "🌐 Any" else "Any")
         styleModeButton(R.id.netWifiBtn, currentNetworkMode == NetworkMode.WIFI_ONLY, theme,
-            if (theme.useDashboardIcons) "📶 Wi-Fi" else "Wi-Fi")
+            if (showDashboardIcons) "📶 Wi-Fi" else "Wi-Fi")
         styleModeButton(R.id.netMobileBtn, currentNetworkMode == NetworkMode.MOBILE_ONLY, theme,
-            if (theme.useDashboardIcons) "📱 Mobile" else "Mobile")
+            if (showDashboardIcons) "📱 Mobile" else "Mobile")
 
         findViewById<TextView>(R.id.speedTestResultText).apply {
             setTextColor(Color.parseColor("#CBD5E1"))
             typeface = theme.typeface
         }
         findViewById<Button>(R.id.speedTestBtn).apply {
-            text = if (theme.useDashboardIcons) "⚡ Speed Test" else "Speed Test"
+            text = if (showDashboardIcons) "⚡ Speed Test" else "Speed Test"
             background = ThemeConfig.pillDrawable(theme.accentColor, dpF(8))
             setTextColor(theme.textOnAccent)
             typeface = Typeface.create(theme.typeface, Typeface.BOLD)
@@ -559,7 +568,7 @@ class MainActivity : AppCompatActivity() {
             dpF(theme.cornerRadiusDp)
         )
         findViewById<TextView>(R.id.batteryTitle).apply {
-            text = if (theme.useDashboardIcons) "🔋 BATTERY" else "BATTERY"
+            text = if (showDashboardIcons) "🔋 BATTERY" else "BATTERY"
             setTextColor(if (isUnrestricted) theme.activeColor else theme.accentColor)
             typeface = Typeface.create(theme.typeface, Typeface.BOLD)
         }
@@ -592,9 +601,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     // ┌──────────────────────────────────────────────────────────┐
-    // │  EXPANDED SESSION DETAILS                                │
-    // │  Draws the App Process RAM total and a row for each of   │
-    // │  the 5 nodes showing its status, URL, and uptime.        │
+    // │  EXPANDED WORKER DETAILS                                 │
+    // │  Shows App Process RAM and a live status + uptime row    │
+    // │  for each of the 5 named workers.                        │
     // └──────────────────────────────────────────────────────────┘
     private fun renderExpandedSessionDetails(container: LinearLayout, theme: AppTheme) {
         container.removeAllViews()
@@ -621,7 +630,7 @@ class MainActivity : AppCompatActivity() {
 
         for (i in 0 until maxSessions) {
             val startTime = WebViewBackgroundService.activeStartTimes[i]
-            val isRunning = startTime != null
+            val status = WebViewBackgroundService.nodeStatuses[i] ?: NodeLoadStatus.STOPPED
             val currentUrl = urls[i]
 
             val row = LinearLayout(this).apply {
@@ -641,12 +650,18 @@ class MainActivity : AppCompatActivity() {
                     .apply { setMargins(0, 0, dp(8), 0) }
             }
 
+            val (dot, color) = when (status) {
+                NodeLoadStatus.ONLINE -> "●" to theme.activeColor
+                NodeLoadStatus.LOADING -> "⏳" to theme.accentColor
+                NodeLoadStatus.ERROR -> "⚠" to theme.stopColor
+                NodeLoadStatus.STOPPED -> "○" to Color.parseColor("#94A3B8")
+            }
+
             val nodeTitle = TextView(this).apply {
-                val dot = if (isRunning) "●" else "○"
-                text = "$dot Node #${i + 1}"
+                text = "$dot ${workerNames[i]}"
                 textSize = 12f
                 typeface = Typeface.create(theme.typeface, Typeface.BOLD)
-                setTextColor(if (isRunning) theme.activeColor else Color.parseColor("#94A3B8"))
+                setTextColor(color)
             }
 
             val nodeUrl = TextView(this).apply {
@@ -662,10 +677,15 @@ class MainActivity : AppCompatActivity() {
             leftCol.addView(nodeUrl)
 
             val uptimeText = TextView(this).apply {
-                text = if (isRunning) formatUptime(startTime ?: 0L) else "Stopped"
+                text = when (status) {
+                    NodeLoadStatus.STOPPED -> "Stopped"
+                    NodeLoadStatus.ERROR -> "Error · ${formatUptime(startTime ?: 0L)}"
+                    NodeLoadStatus.LOADING -> "Loading · ${formatUptime(startTime ?: 0L)}"
+                    NodeLoadStatus.ONLINE -> formatUptime(startTime ?: 0L)
+                }
                 textSize = 11f
                 typeface = theme.typeface
-                setTextColor(if (isRunning) theme.accentColor else theme.stopColor)
+                setTextColor(color)
             }
 
             row.addView(leftCol)
@@ -739,24 +759,31 @@ class MainActivity : AppCompatActivity() {
     }
 
     // ┌──────────────────────────────────────────────────────────┐
-    // │  BUILD THE 5 SESSION CARDS                               │
-    // │  Draws all 5 node cards in the Sessions tab and connects │
-    // │  their Start, Stop, URL Edit, and Auto-Start actions.    │
+    // │  BUILD THE 5 WORKER CARDS                                │
+    // │  Draws all 5 Worker cards in the Sessions tab with       │
+    // │  Preview, Start/Reload, Stop, Edit, and Auto-Start.      │
     // └──────────────────────────────────────────────────────────┘
     private fun renderSessionCards() {
         val theme = ThemeConfig.get(currentThemeIndex)
         sessionsContainer.removeAllViews()
 
         for (i in 0 until maxSessions) {
-            val isRunning = WebViewBackgroundService.activeStartTimes.containsKey(i)
+            val status = WebViewBackgroundService.nodeStatuses[i] ?: NodeLoadStatus.STOPPED
             val card = SessionCardBuilder.createCard(
                 context = this,
-                slotIndex = i,
+                workerName = workerNames[i],
                 url = urls[i],
-                isRunning = isRunning,
+                status = status,
                 isAutoStart = autoStarts[i],
                 theme = theme,
                 onEditUrl = { openUrlDialog(preselectedSlot = i) },
+                onPreview = {
+                    val intent = Intent(this, PreviewActivity::class.java).apply {
+                        putExtra(PreviewActivity.EXTRA_WORKER_NAME, workerNames[i])
+                        putExtra(PreviewActivity.EXTRA_URL, urls[i])
+                    }
+                    startActivity(intent)
+                },
                 onStart = {
                     startNodeService(i, urls[i])
                     updateDashboardStats(theme)

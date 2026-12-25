@@ -1,5 +1,6 @@
 package com.example.webviewapp
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -7,7 +8,11 @@ import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.core.app.NotificationCompat
@@ -15,32 +20,59 @@ import androidx.core.app.ServiceCompat
 import java.util.concurrent.ConcurrentHashMap
 
 // ┌──────────────────────────────────────────────────────────┐
+// │  REAL PAGE-LOAD STATES                                   │
+// │  Tracks whether each worker is Stopped, Loading, Online, │
+// │  or hit a loading Error.                                 │
+// └──────────────────────────────────────────────────────────┘
+enum class NodeLoadStatus {
+    STOPPED,
+    LOADING,
+    ONLINE,
+    ERROR
+}
+
+// ┌──────────────────────────────────────────────────────────┐
 // │  BACKGROUND WEBVIEW SERVICE                              │
-// │  Keeps up to 5 hidden web browser sessions running in    │
-// │  the background even when you switch apps or lock the    │
-// │  phone, backed by a persistent status notification.      │
+// │  Keeps up to 5 hidden web browser workers running in the │
+// │  background, tracks real page load status, applies       │
+// │  Desktop Mode, and handles the Auto-Reload timer.        │
 // └──────────────────────────────────────────────────────────┘
 class WebViewBackgroundService : Service() {
 
     companion object {
         const val ACTION_START = "com.example.webviewapp.ACTION_START"
         const val ACTION_STOP = "com.example.webviewapp.ACTION_STOP"
+        const val ACTION_APPLY_SETTINGS = "com.example.webviewapp.ACTION_APPLY_SETTINGS"
         const val EXTRA_SLOT = "SLOT_INDEX"
         const val EXTRA_URL = "TARGET_URL"
 
         private const val CHANNEL_ID = "webview_bg_channel"
         private const val NOTIFICATION_ID = 101
 
-        // Remembers which slots are running and when each one started
+        // Remembers start times and real page-load status for each active worker
         val activeStartTimes = ConcurrentHashMap<Int, Long>()
+        val nodeStatuses = ConcurrentHashMap<Int, NodeLoadStatus>()
     }
 
     private val webViews = mutableMapOf<Int, WebView>()
+    private val reloadHandler = Handler(Looper.getMainLooper())
+    private val reloadRunnable = object : Runnable {
+        override fun run() {
+            val intervalSec = SessionStorage(applicationContext).getAutoReloadSeconds()
+            if (intervalSec > 0 && webViews.isNotEmpty()) {
+                webViews.forEach { (slot, view) ->
+                    nodeStatuses[slot] = NodeLoadStatus.LOADING
+                    view.reload()
+                }
+                reloadHandler.postDelayed(this, intervalSec * 1000L)
+            }
+        }
+    }
 
     // ┌──────────────────────────────────────────────────────────┐
-    // │  HANDLE START & STOP COMMANDS                            │
-    // │  Receives Start or Stop requests from the main screen    │
-    // │  and routes them to the matching node slot (0 to 4).     │
+    // │  HANDLE COMMANDS                                         │
+    // │  Receives Start, Stop, or Settings-Update commands from  │
+    // │  MainActivity or SettingsActivity.                       │
     // └──────────────────────────────────────────────────────────┘
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
@@ -53,28 +85,60 @@ class WebViewBackgroundService : Service() {
                 val slot = intent.getIntExtra(EXTRA_SLOT, -1)
                 stopNode(slot)
             }
+            ACTION_APPLY_SETTINGS -> {
+                applyBrowserSettingsToRunningWorkers()
+                scheduleAutoReload()
+            }
             else -> {
-                if (webViews.isEmpty()) {
-                    stopSelf()
-                }
+                if (webViews.isEmpty()) stopSelf()
             }
         }
         return START_NOT_STICKY
     }
 
     // ┌──────────────────────────────────────────────────────────┐
-    // │  START A NODE                                            │
+    // │  START A WORKER                                          │
     // │  Creates (or reuses) a hidden browser for this slot,     │
-    // │  loads the website URL, and updates the notification.    │
+    // │  watches page load success/error, and loads the URL.     │
     // └──────────────────────────────────────────────────────────┘
+    @SuppressLint("SetJavaScriptEnabled")
     private fun startNode(slot: Int, url: String) {
+        val desktopMode = SessionStorage(applicationContext).getDesktopMode()
         val webView = webViews.getOrPut(slot) {
             WebView(applicationContext).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
-                webViewClient = WebViewClient()
+                webViewClient = object : WebViewClient() {
+                    override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                        nodeStatuses[slot] = NodeLoadStatus.LOADING
+                    }
+
+                    override fun onPageFinished(view: WebView?, url: String?) {
+                        if (nodeStatuses[slot] != NodeLoadStatus.ERROR) {
+                            nodeStatuses[slot] = NodeLoadStatus.ONLINE
+                        }
+                    }
+
+                    override fun onReceivedError(
+                        view: WebView?,
+                        request: WebResourceRequest?,
+                        error: WebResourceError?
+                    ) {
+                        if (request?.isForMainFrame == true) {
+                            nodeStatuses[slot] = NodeLoadStatus.ERROR
+                        }
+                    }
+                }
             }
         }
+
+        webView.settings.userAgentString = if (desktopMode) {
+            PreviewActivity.DESKTOP_USER_AGENT
+        } else {
+            null
+        }
+
+        nodeStatuses[slot] = NodeLoadStatus.LOADING
         webView.loadUrl(url)
 
         if (!activeStartTimes.containsKey(slot)) {
@@ -82,12 +146,13 @@ class WebViewBackgroundService : Service() {
         }
 
         promoteToForeground()
+        scheduleAutoReload()
     }
 
     // ┌──────────────────────────────────────────────────────────┐
-    // │  STOP A NODE                                             │
-    // │  Closes the hidden browser for this slot to free memory. │
-    // │  If no nodes are left running, stops the service too.    │
+    // │  STOP A WORKER                                           │
+    // │  Closes the hidden browser to free memory. If no workers │
+    // │  remain active, shuts down the background service.       │
     // └──────────────────────────────────────────────────────────┘
     private fun stopNode(slot: Int) {
         webViews.remove(slot)?.let { view ->
@@ -95,8 +160,10 @@ class WebViewBackgroundService : Service() {
             view.destroy()
         }
         activeStartTimes.remove(slot)
+        nodeStatuses.remove(slot)
 
         if (webViews.isEmpty()) {
+            reloadHandler.removeCallbacks(reloadRunnable)
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
         } else {
@@ -104,11 +171,27 @@ class WebViewBackgroundService : Service() {
         }
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  PERSISTENT NOTIFICATION                                 │
-    // │  Shows Android that this app is actively working so the  │
-    // │  system does not shut down your running web sessions.    │
-    // └──────────────────────────────────────────────────────────┘
+    private fun applyBrowserSettingsToRunningWorkers() {
+        val desktopMode = SessionStorage(applicationContext).getDesktopMode()
+        webViews.forEach { (slot, view) ->
+            view.settings.userAgentString = if (desktopMode) {
+                PreviewActivity.DESKTOP_USER_AGENT
+            } else {
+                null
+            }
+            nodeStatuses[slot] = NodeLoadStatus.LOADING
+            view.reload()
+        }
+    }
+
+    private fun scheduleAutoReload() {
+        reloadHandler.removeCallbacks(reloadRunnable)
+        val intervalSec = SessionStorage(applicationContext).getAutoReloadSeconds()
+        if (intervalSec > 0 && webViews.isNotEmpty()) {
+            reloadHandler.postDelayed(reloadRunnable, intervalSec * 1000L)
+        }
+    }
+
     private fun promoteToForeground() {
         val notification = buildNotification()
         val serviceType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -123,7 +206,7 @@ class WebViewBackgroundService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Background WebView",
+                "WebPulse Background",
                 NotificationManager.IMPORTANCE_LOW
             )
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
@@ -133,28 +216,26 @@ class WebViewBackgroundService : Service() {
         val summary = if (activeStartTimes.isEmpty()) {
             "Idle"
         } else {
-            "${activeStartTimes.size} node(s) active ($activeList)"
+            "${activeStartTimes.size} worker(s) active ($activeList)"
         }
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("WebView Nodes Running")
+            .setContentTitle("${ThemeConfig.APP_TITLE} Running")
             .setContentText(summary)
             .setSmallIcon(android.R.drawable.ic_menu_compass)
             .setOngoing(true)
             .build()
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  SHUTDOWN CLEANUP                                        │
-    // │  Safely closes all running browsers if the service ends. │
-    // └──────────────────────────────────────────────────────────┘
     override fun onDestroy() {
+        reloadHandler.removeCallbacks(reloadRunnable)
         webViews.values.forEach { view ->
             view.stopLoading()
             view.destroy()
         }
         webViews.clear()
         activeStartTimes.clear()
+        nodeStatuses.clear()
         super.onDestroy()
     }
 

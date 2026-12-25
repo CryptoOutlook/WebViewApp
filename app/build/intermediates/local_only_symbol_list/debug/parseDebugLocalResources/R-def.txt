@@ -36,10 +36,12 @@ id ramValueText
 id rootLayout
 id sessionsContainer
 id sessionsPage
+id settingsBtn
 id speedTestBtn
 id speedTestResultText
+id startAllBtn
+id stopAllBtn
 id tabBar
 id tabHomeBtn
 id tabSessionsBtn
-id themeBtn
 layout activity_main

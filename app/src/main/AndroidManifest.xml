@@ -6,9 +6,9 @@
     <!-- │  • INTERNET: Lets the app load web pages & speed tests.  │ -->
     <!-- │  • ACCESS/CHANGE_NETWORK_STATE: Lets you switch between  │ -->
     <!-- │    Wi-Fi and Mobile Data inside the app.                 │ -->
-    <!-- │  • FOREGROUND_SERVICE & DATA_SYNC: Keeps web sessions    │ -->
-    <!-- │    alive in the background without Android killing them. │ -->
-    <!-- │  • POST_NOTIFICATIONS: Shows the active session notice.  │ -->
+    <!-- │  • FOREGROUND_SERVICE & DATA_SYNC: Keeps web workers     │ -->
+    <!-- │    alive in the background without Android shutting down.│ -->
+    <!-- │  • POST_NOTIFICATIONS: Shows the active worker notice.   │ -->
     <!-- │  • REQUEST_IGNORE_BATTERY_OPTIMIZATIONS: Lets you exempt │ -->
     <!-- │    the app from battery sleep mode (Doze).               │ -->
     <!-- └──────────────────────────────────────────────────────────┘ -->
@@ -22,12 +22,12 @@
 
     <!-- ┌──────────────────────────────────────────────────────────┐ -->
     <!-- │  APP SCREENS & BACKGROUND SERVICE                        │ -->
-    <!-- │  Registers the main screen (MainActivity) and the        │ -->
-    <!-- │  background worker (WebViewBackgroundService).           │ -->
+    <!-- │  Registers MainActivity, SettingsActivity,               │ -->
+    <!-- │  PreviewActivity, and WebViewBackgroundService.          │ -->
     <!-- └──────────────────────────────────────────────────────────┘ -->
     <application
         android:allowBackup="true"
-        android:label="WebViewApp"
+        android:label="WebPulse"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
 
         <activity
@@ -38,6 +38,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".PreviewActivity"
+            android:exported="false" />
 
         <service
             android:name=".WebViewBackgroundService"

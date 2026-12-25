@@ -809,6 +809,7 @@ id search_voice_btn
 id select_dialog_listview
 id sessionsContainer
 id sessionsPage
+id settingsBtn
 id shortcut
 id showCustom
 id showHome
@@ -821,6 +822,8 @@ id split_action_bar
 id src_atop
 id src_in
 id src_over
+id startAllBtn
+id stopAllBtn
 id submenuarrow
 id submit_area
 id tabBar
@@ -844,7 +847,6 @@ id text
 id text2
 id textSpacerNoButtons
 id textSpacerNoTitle
-id themeBtn
 id time
 id title
 id titleDividerNoCustom

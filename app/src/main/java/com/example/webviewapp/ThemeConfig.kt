@@ -6,6 +6,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.View
+import android.content.res.ColorStateList import android.graphics.drawable.Drawable import android.graphics.drawable.RippleDrawable
 
 // ┌──────────────────────────────────────────────────────────┐
 // │  SCREEN SIZE HELPERS                                     │
@@ -28,12 +29,11 @@ fun Context.dpF(value: Int): Float =
 
 // ┌──────────────────────────────────────────────────────────┐
 // │  THEME BLUEPRINT                                         │
-// │  Holds the colors, font style, corner roundness, and     │
-// │  whether Dashboard icons are turned on for a theme.      │
+// │  Holds the colors, font style, and corner roundness for  │
+// │  a theme while keeping the app name "WebPulse" unified.  │
 // └──────────────────────────────────────────────────────────┘
 data class AppTheme(
-    val headerTitle: String,
-    val buttonLabel: String,
+    val themeName: String,
     val bgColor: Int,
     val cardColor: Int,
     val accentColor: Int,
@@ -41,8 +41,7 @@ data class AppTheme(
     val stopColor: Int,
     val typeface: Typeface,
     val cornerRadiusDp: Int,
-    val useWhiteTextOnAccent: Boolean,
-    val useDashboardIcons: Boolean = false
+    val useWhiteTextOnAccent: Boolean
 ) {
     val textOnAccent: Int
         get() = if (useWhiteTextOnAccent) Color.WHITE else Color.parseColor("#05050A")
@@ -50,15 +49,16 @@ data class AppTheme(
 
 // ┌──────────────────────────────────────────────────────────┐
 // │  THEME PRESETS & CARD STYLING                            │
-// │  Stores all 4 visual themes (Neon, Slate, Server, Icons) │
+// │  Stores all 4 visual themes (Neon, Slate, Server, Sky)   │
 // │  and draws rounded borders and pill-shaped buttons.      │
 // └──────────────────────────────────────────────────────────┘
 object ThemeConfig {
 
-    private val themes = listOf(
+    const val APP_TITLE = "WebPulse"
+
+    val themes = listOf(
         AppTheme(
-            headerTitle = "// WEBVIEW HUD",
-            buttonLabel = "UI: NEON",
+            themeName = "Neon HUD",
             bgColor = Color.parseColor("#05050A"),
             cardColor = Color.parseColor("#0B0E17"),
             accentColor = Color.parseColor("#00F5D4"),
@@ -66,12 +66,10 @@ object ThemeConfig {
             stopColor = Color.parseColor("#FF2A85"),
             typeface = Typeface.MONOSPACE,
             cornerRadiusDp = 16,
-            useWhiteTextOnAccent = false,
-            useDashboardIcons = false
+            useWhiteTextOnAccent = false
         ),
         AppTheme(
-            headerTitle = "Session Manager",
-            buttonLabel = "UI: SLATE",
+            themeName = "Soft Slate",
             bgColor = Color.parseColor("#0F172A"),
             cardColor = Color.parseColor("#1E293B"),
             accentColor = Color.parseColor("#3B82F6"),
@@ -79,12 +77,10 @@ object ThemeConfig {
             stopColor = Color.parseColor("#EF4444"),
             typeface = Typeface.SANS_SERIF,
             cornerRadiusDp = 16,
-            useWhiteTextOnAccent = true,
-            useDashboardIcons = false
+            useWhiteTextOnAccent = true
         ),
         AppTheme(
-            headerTitle = "NODE CLUSTER",
-            buttonLabel = "UI: SERVER",
+            themeName = "Server Amber",
             bgColor = Color.parseColor("#111318"),
             cardColor = Color.parseColor("#1A1D24"),
             accentColor = Color.parseColor("#F59E0B"),
@@ -92,12 +88,10 @@ object ThemeConfig {
             stopColor = Color.parseColor("#F43F5E"),
             typeface = Typeface.MONOSPACE,
             cornerRadiusDp = 8,
-            useWhiteTextOnAccent = false,
-            useDashboardIcons = false
+            useWhiteTextOnAccent = false
         ),
         AppTheme(
-            headerTitle = "⚡ WEBVIEW HUD",
-            buttonLabel = "UI: ICONS",
+            themeName = "Sky Pulse",
             bgColor = Color.parseColor("#070B14"),
             cardColor = Color.parseColor("#111827"),
             accentColor = Color.parseColor("#38BDF8"),
@@ -105,14 +99,11 @@ object ThemeConfig {
             stopColor = Color.parseColor("#FB7185"),
             typeface = Typeface.SANS_SERIF,
             cornerRadiusDp = 16,
-            useWhiteTextOnAccent = false,
-            useDashboardIcons = true
+            useWhiteTextOnAccent = false
         )
     )
 
-    fun get(index: Int): AppTheme = themes[index % themes.size]
-
-    fun nextIndex(current: Int): Int = (current + 1) % themes.size
+    fun get(index: Int): AppTheme = themes[index.coerceIn(0, themes.lastIndex)]
 
     // Draws a rounded card background with a colored outline
     fun styleCard(view: View, fillColor: Int, strokeColor: Int, cornerRadiusPx: Float) {
@@ -123,11 +114,22 @@ object ThemeConfig {
         }
     }
 
-    // Draws a smooth rounded pill shape for buttons and tabs
-    fun pillDrawable(fillColor: Int, cornerRadiusPx: Float): GradientDrawable =
-        GradientDrawable().apply {
+    // ┌──────────────────────────────────────────────────────────┐
+    // │ PILL BUTTON DRAWABLE (WITH TAP FEEDBACK)                 │
+    // │ Draws a rounded button with a semi-transparent ripple    │
+    // │ effect whenever you press it.                            |
+    // └──────────────────────────────────────────────────────────┘
+    fun pillDrawable(fillColor: Int, cornerRadiusPx: Float): Drawable {
+        val content = GradientDrawable().apply {
             setColor(fillColor)
             cornerRadius = cornerRadiusPx
-        }
+            }
+        val mask = GradientDrawable().apply {
+            setColor(Color.WHITE)
+            cornerRadius = cornerRadiusPx
+            }
+        val pressHighlight = ColorStateList.valueOf(Color.argb(85, 255, 255, 255))
+        return RippleDrawable(pressHighlight, content, mask)
+    }
 }
 
