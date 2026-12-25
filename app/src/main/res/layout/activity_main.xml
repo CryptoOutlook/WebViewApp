@@ -6,14 +6,18 @@
     android:orientation="vertical"
     android:padding="16dp">
 
-    <!-- Top Header Bar with extra top & bottom breathing room -->
+    <!-- ┌──────────────────────────────────────────────────────────┐ -->
+    <!-- │  TOP HEADER BAR                                          │ -->
+    <!-- │  Shows the app title on the left and the Theme Switcher  │ -->
+    <!-- │  button on the right.                                    │ -->
+    <!-- └──────────────────────────────────────────────────────────┘ -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:layout_marginTop="4dp"
-        android:layout_marginBottom="18dp">
+        android:layout_marginBottom="14dp">
 
         <TextView
             android:id="@+id/appHeader"
@@ -28,27 +32,31 @@
         <Button
             android:id="@+id/themeBtn"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:paddingHorizontal="16dp"
+            android:layout_height="38dp"
+            android:paddingHorizontal="14dp"
             android:text="UI: NEON"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
             android:textSize="12sp" />
     </LinearLayout>
 
-    <!-- Segmented Tab Bar -->
+    <!-- ┌──────────────────────────────────────────────────────────┐ -->
+    <!-- │  NAVIGATION TABS                                         │ -->
+    <!-- │  Switches between the Dashboard overview and the         │ -->
+    <!-- │  Sessions control page.                                  │ -->
+    <!-- └──────────────────────────────────────────────────────────┘ -->
     <LinearLayout
         android:id="@+id/tabBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:padding="6dp"
-        android:layout_marginBottom="18dp">
+        android:layout_marginBottom="14dp">
 
         <Button
             android:id="@+id/tabHomeBtn"
             android:layout_width="0dp"
-            android:layout_height="42dp"
+            android:layout_height="40dp"
             android:layout_weight="1"
             android:layout_marginEnd="6dp"
             android:text="Dashboard"
@@ -58,14 +66,21 @@
         <Button
             android:id="@+id/tabSessionsBtn"
             android:layout_width="0dp"
-            android:layout_height="42dp"
+            android:layout_height="40dp"
             android:layout_weight="1"
             android:text="Sessions"
             android:textAllCaps="false"
             android:textSize="13sp" />
     </LinearLayout>
 
-    <!-- Dashboard Tab (Scrollable for smaller screens) -->
+    <!-- ┌──────────────────────────────────────────────────────────┐ -->
+    <!-- │  DASHBOARD TAB (COMPACT LAYOUT)                          │ -->
+    <!-- │  1. Active Sessions (tap to expand per-node details)     │ -->
+    <!-- │  2. Live Phone RAM Usage                                 │ -->
+    <!-- │  3. Compact 2-Column Row: App CPU + App GPU/Render       │ -->
+    <!-- │  4. Network Mode Switcher & Speed Test                   │ -->
+    <!-- │  5. Battery & Doze Optimization Status                   │ -->
+    <!-- └──────────────────────────────────────────────────────────┘ -->
     <ScrollView
         android:id="@+id/homePage"
         android:layout_width="match_parent"
@@ -79,14 +94,14 @@
             android:orientation="vertical"
             android:paddingBottom="16dp">
 
-            <!-- Expandable Active Nodes Summary Card -->
+            <!-- 1. Expandable Active Sessions Card -->
             <LinearLayout
                 android:id="@+id/activeNodesCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp"
-                android:layout_marginBottom="14dp">
+                android:padding="14dp"
+                android:layout_marginBottom="10dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -120,24 +135,23 @@
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
-                <!-- Expanded per-node stats container -->
                 <LinearLayout
                     android:id="@+id/activeNodesDetails"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="10dp"
                     android:visibility="gone" />
             </LinearLayout>
 
-            <!-- RAM Card (with used / total / free detail) -->
+            <!-- 2. Live Device RAM Card -->
             <LinearLayout
                 android:id="@+id/ramCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp"
-                android:layout_marginBottom="14dp">
+                android:padding="14dp"
+                android:layout_marginBottom="10dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -151,7 +165,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="RAM USAGE"
-                        android:textSize="13sp"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -159,7 +173,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="0%"
-                        android:textSize="13sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <TextView
@@ -167,99 +181,265 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="0.0 GB / 0.0 GB used  ·  0.0 GB free"
-                    android:textSize="12sp"
-                    android:layout_marginBottom="8dp" />
+                    android:textSize="11sp"
+                    android:layout_marginBottom="6dp" />
 
                 <ProgressBar
                     android:id="@+id/ramBar"
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
-                    android:layout_height="8dp"
+                    android:layout_height="7dp"
                     android:progress="0" />
             </LinearLayout>
 
-            <!-- CPU Card -->
+            <!-- 3. Compact 2-Column Row: CPU (left) + GPU (right) -->
             <LinearLayout
-                android:id="@+id/cpuCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp"
-                android:layout_marginBottom="14dp">
+                android:orientation="horizontal"
+                android:layout_marginBottom="10dp">
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:id="@+id/cpuCard"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginBottom="8dp">
+                    android:layout_weight="1"
+                    android:layout_marginEnd="5dp"
+                    android:orientation="vertical"
+                    android:padding="12dp">
 
-                    <TextView
-                        android:id="@+id/cpuText"
-                        android:layout_width="0dp"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="CPU LOAD"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="4dp">
+
+                        <TextView
+                            android:id="@+id/cpuText"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="CPU"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/cpuValueText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0%"
+                            android:textSize="12sp" />
+                    </LinearLayout>
 
                     <TextView
-                        android:id="@+id/cpuValueText"
+                        android:id="@+id/cpuDetailText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="28%"
-                        android:textSize="13sp" />
+                        android:text="App Process"
+                        android:textSize="10sp"
+                        android:layout_marginBottom="6dp" />
+
+                    <ProgressBar
+                        android:id="@+id/cpuBar"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="7dp"
+                        android:progress="0" />
                 </LinearLayout>
 
-                <ProgressBar
-                    android:id="@+id/cpuBar"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="8dp"
-                    android:progress="28" />
+                <LinearLayout
+                    android:id="@+id/gpuCard"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="5dp"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="4dp">
+
+                        <TextView
+                            android:id="@+id/gpuText"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="GPU"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/gpuValueText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0%"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/gpuDetailText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0.0 / 16.6 ms"
+                        android:textSize="10sp"
+                        android:layout_marginBottom="6dp" />
+
+                    <ProgressBar
+                        android:id="@+id/gpuBar"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="7dp"
+                        android:progress="0" />
+                </LinearLayout>
             </LinearLayout>
 
-            <!-- GPU Card -->
+            <!-- 4. Network Mode & Speed Test Card -->
             <LinearLayout
-                android:id="@+id/gpuCard"
+                android:id="@+id/networkCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="14dp"
+                android:layout_marginBottom="10dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="10dp">
+
+                    <TextView
+                        android:id="@+id/networkTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="NETWORK"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/networkStatusBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Checking..."
+                        android:textSize="11sp" />
+                </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:layout_marginBottom="8dp">
+                    android:layout_marginBottom="10dp">
+
+                    <Button
+                        android:id="@+id/netAnyBtn"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:text="Any"
+                        android:textAllCaps="false"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/netWifiBtn"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:text="Wi-Fi"
+                        android:textAllCaps="false"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/netMobileBtn"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1"
+                        android:text="Mobile"
+                        android:textAllCaps="false"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <TextView
-                        android:id="@+id/gpuText"
+                        android:id="@+id/speedTestResultText"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="GPU / RENDER"
-                        android:textSize="13sp"
+                        android:text="Ping: -- ms  ·  Down: -- Mbps"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/speedTestBtn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:paddingHorizontal="12dp"
+                        android:text="Speed Test"
+                        android:textAllCaps="false"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 5. Battery & Doze Optimization Card -->
+            <LinearLayout
+                android:id="@+id/batteryCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:layout_marginEnd="8dp">
+
+                    <TextView
+                        android:id="@+id/batteryTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="BATTERY"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/gpuValueText"
+                        android:id="@+id/batteryStatusText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="15%"
-                        android:textSize="13sp" />
+                        android:layout_marginTop="2dp"
+                        android:text="Optimized (Doze Active)"
+                        android:textSize="11sp" />
                 </LinearLayout>
 
-                <ProgressBar
-                    android:id="@+id/gpuBar"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="8dp"
-                    android:progress="15" />
+                <Button
+                    android:id="@+id/batteryOptBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:paddingHorizontal="12dp"
+                    android:text="Unrestrict"
+                    android:textAllCaps="false"
+                    android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
-    <!-- Sessions Tab -->
+    <!-- ┌──────────────────────────────────────────────────────────┐ -->
+    <!-- │  SESSIONS TAB                                            │ -->
+    <!-- │  Button at the top to set URLs, followed by the 5 Node   │ -->
+    <!-- │  cards with Start, Stop, and Auto-Start controls.        │ -->
+    <!-- └──────────────────────────────────────────────────────────┘ -->
     <LinearLayout
         android:id="@+id/sessionsPage"
         android:layout_width="match_parent"

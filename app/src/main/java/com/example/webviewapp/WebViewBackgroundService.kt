@@ -14,9 +14,12 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import java.util.concurrent.ConcurrentHashMap
 
-/**
- * Foreground service that manages up to 5 independent headless WebView sessions by slot index.
- */
+// ┌──────────────────────────────────────────────────────────┐
+// │  BACKGROUND WEBVIEW SERVICE                              │
+// │  Keeps up to 5 hidden web browser sessions running in    │
+// │  the background even when you switch apps or lock the    │
+// │  phone, backed by a persistent status notification.      │
+// └──────────────────────────────────────────────────────────┘
 class WebViewBackgroundService : Service() {
 
     companion object {
@@ -28,12 +31,17 @@ class WebViewBackgroundService : Service() {
         private const val CHANNEL_ID = "webview_bg_channel"
         private const val NOTIFICATION_ID = 101
 
-        // Tracks currently running slots and their start timestamps across UI restarts
+        // Remembers which slots are running and when each one started
         val activeStartTimes = ConcurrentHashMap<Int, Long>()
     }
 
     private val webViews = mutableMapOf<Int, WebView>()
 
+    // ┌──────────────────────────────────────────────────────────┐
+    // │  HANDLE START & STOP COMMANDS                            │
+    // │  Receives Start or Stop requests from the main screen    │
+    // │  and routes them to the matching node slot (0 to 4).     │
+    // └──────────────────────────────────────────────────────────┘
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> {
@@ -54,6 +62,11 @@ class WebViewBackgroundService : Service() {
         return START_NOT_STICKY
     }
 
+    // ┌──────────────────────────────────────────────────────────┐
+    // │  START A NODE                                            │
+    // │  Creates (or reuses) a hidden browser for this slot,     │
+    // │  loads the website URL, and updates the notification.    │
+    // └──────────────────────────────────────────────────────────┘
     private fun startNode(slot: Int, url: String) {
         val webView = webViews.getOrPut(slot) {
             WebView(applicationContext).apply {
@@ -71,6 +84,11 @@ class WebViewBackgroundService : Service() {
         promoteToForeground()
     }
 
+    // ┌──────────────────────────────────────────────────────────┐
+    // │  STOP A NODE                                             │
+    // │  Closes the hidden browser for this slot to free memory. │
+    // │  If no nodes are left running, stops the service too.    │
+    // └──────────────────────────────────────────────────────────┘
     private fun stopNode(slot: Int) {
         webViews.remove(slot)?.let { view ->
             view.stopLoading()
@@ -86,6 +104,11 @@ class WebViewBackgroundService : Service() {
         }
     }
 
+    // ┌──────────────────────────────────────────────────────────┐
+    // │  PERSISTENT NOTIFICATION                                 │
+    // │  Shows Android that this app is actively working so the  │
+    // │  system does not shut down your running web sessions.    │
+    // └──────────────────────────────────────────────────────────┘
     private fun promoteToForeground() {
         val notification = buildNotification()
         val serviceType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -121,6 +144,10 @@ class WebViewBackgroundService : Service() {
             .build()
     }
 
+    // ┌──────────────────────────────────────────────────────────┐
+    // │  SHUTDOWN CLEANUP                                        │
+    // │  Safely closes all running browsers if the service ends. │
+    // └──────────────────────────────────────────────────────────┘
     override fun onDestroy() {
         webViews.values.forEach { view ->
             view.stopLoading()

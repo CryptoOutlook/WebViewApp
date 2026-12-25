@@ -8,134 +8,157 @@
 8        android:minSdkVersion="24"
 9        android:targetSdkVersion="35" />
 10
-11    <uses-permission android:name="android.permission.INTERNET" />
-11-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:3:5-67
-11-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:3:22-64
-12    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-12-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:4:5-77
-12-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:4:22-74
-13    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-13-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:5:5-87
-13-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:5:22-84
-14    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-14-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:6:5-77
-14-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:6:22-74
-15
-16    <permission
-16-->[androidx.core:core:1.15.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\7b79dc331d7f0b2d149ef84df3114096\transformed\core-1.15.0\AndroidManifest.xml:22:5-24:47
-17        android:name="com.example.webviewapp.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-17-->[androidx.core:core:1.15.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\7b79dc331d7f0b2d149ef84df3114096\transformed\core-1.15.0\AndroidManifest.xml:23:9-81
-18        android:protectionLevel="signature" />
-18-->[androidx.core:core:1.15.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\7b79dc331d7f0b2d149ef84df3114096\transformed\core-1.15.0\AndroidManifest.xml:24:9-44
-19
-20    <uses-permission android:name="com.example.webviewapp.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
-20-->[androidx.core:core:1.15.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\7b79dc331d7f0b2d149ef84df3114096\transformed\core-1.15.0\AndroidManifest.xml:26:5-97
-20-->[androidx.core:core:1.15.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\7b79dc331d7f0b2d149ef84df3114096\transformed\core-1.15.0\AndroidManifest.xml:26:22-94
-21
-22    <application
-22-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:8:5-22:19
-23        android:allowBackup="true"
-23-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:9:9-35
-24        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
-24-->[androidx.core:core:1.15.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\7b79dc331d7f0b2d149ef84df3114096\transformed\core-1.15.0\AndroidManifest.xml:28:18-86
-25        android:debuggable="true"
-26        android:extractNativeLibs="false"
-27        android:label="WebViewApp"
-27-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:10:9-35
-28        android:theme="@style/Theme.AppCompat.Light.NoActionBar" >
-28-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:11:9-65
-29        <activity
-29-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:12:9-17:20
-30            android:name="com.example.webviewapp.MainActivity"
-30-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:12:19-47
-31            android:exported="true" >
-31-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:12:48-71
-32            <intent-filter>
-32-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:13:13-16:29
-33                <action android:name="android.intent.action.MAIN" />
-33-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:14:17-69
-33-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:14:25-66
-34
-35                <category android:name="android.intent.category.LAUNCHER" />
-35-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:15:17-77
-35-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:15:27-74
-36            </intent-filter>
-37        </activity>
-38
-39        <service
-39-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:18:9-21:56
-40            android:name="com.example.webviewapp.WebViewBackgroundService"
-40-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:19:13-53
-41            android:exported="false"
-41-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:20:13-37
-42            android:foregroundServiceType="dataSync" />
-42-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:21:13-53
-43
-44        <provider
-44-->[androidx.emoji2:emoji2:1.3.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\604b20e55a1fba5e41e1c72e2a626ce0\transformed\jetified-emoji2-1.3.0\AndroidManifest.xml:24:9-32:20
-45            android:name="androidx.startup.InitializationProvider"
-45-->[androidx.emoji2:emoji2:1.3.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\604b20e55a1fba5e41e1c72e2a626ce0\transformed\jetified-emoji2-1.3.0\AndroidManifest.xml:25:13-67
-46            android:authorities="com.example.webviewapp.androidx-startup"
-46-->[androidx.emoji2:emoji2:1.3.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\604b20e55a1fba5e41e1c72e2a626ce0\transformed\jetified-emoji2-1.3.0\AndroidManifest.xml:26:13-68
-47            android:exported="false" >
-47-->[androidx.emoji2:emoji2:1.3.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\604b20e55a1fba5e41e1c72e2a626ce0\transformed\jetified-emoji2-1.3.0\AndroidManifest.xml:27:13-37
-48            <meta-data
-48-->[androidx.emoji2:emoji2:1.3.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\604b20e55a1fba5e41e1c72e2a626ce0\transformed\jetified-emoji2-1.3.0\AndroidManifest.xml:29:13-31:52
-49                android:name="androidx.emoji2.text.EmojiCompatInitializer"
-49-->[androidx.emoji2:emoji2:1.3.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\604b20e55a1fba5e41e1c72e2a626ce0\transformed\jetified-emoji2-1.3.0\AndroidManifest.xml:30:17-75
-50                android:value="androidx.startup" />
-50-->[androidx.emoji2:emoji2:1.3.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\604b20e55a1fba5e41e1c72e2a626ce0\transformed\jetified-emoji2-1.3.0\AndroidManifest.xml:31:17-49
-51            <meta-data
-51-->[androidx.lifecycle:lifecycle-process:2.6.2] C:\Users\vamsi\.gradle\caches\8.9\transforms\794fbf66c9d11329154f4c9a8db8e7cf\transformed\jetified-lifecycle-process-2.6.2\AndroidManifest.xml:29:13-31:52
-52                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
-52-->[androidx.lifecycle:lifecycle-process:2.6.2] C:\Users\vamsi\.gradle\caches\8.9\transforms\794fbf66c9d11329154f4c9a8db8e7cf\transformed\jetified-lifecycle-process-2.6.2\AndroidManifest.xml:30:17-78
-53                android:value="androidx.startup" />
-53-->[androidx.lifecycle:lifecycle-process:2.6.2] C:\Users\vamsi\.gradle\caches\8.9\transforms\794fbf66c9d11329154f4c9a8db8e7cf\transformed\jetified-lifecycle-process-2.6.2\AndroidManifest.xml:31:17-49
-54            <meta-data
-54-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:29:13-31:52
-55                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
-55-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:30:17-85
-56                android:value="androidx.startup" />
-56-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:31:17-49
-57        </provider>
-58
-59        <receiver
-59-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:34:9-52:20
-60            android:name="androidx.profileinstaller.ProfileInstallReceiver"
-60-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:35:13-76
-61            android:directBootAware="false"
-61-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:36:13-44
-62            android:enabled="true"
-62-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:37:13-35
-63            android:exported="true"
-63-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:38:13-36
-64            android:permission="android.permission.DUMP" >
-64-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:39:13-57
-65            <intent-filter>
-65-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:40:13-42:29
-66                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
-66-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:41:17-91
-66-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:41:25-88
-67            </intent-filter>
-68            <intent-filter>
-68-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:43:13-45:29
-69                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
-69-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:44:17-85
-69-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:44:25-82
-70            </intent-filter>
-71            <intent-filter>
-71-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:46:13-48:29
-72                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
-72-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:47:17-88
-72-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:47:25-85
-73            </intent-filter>
-74            <intent-filter>
-74-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:49:13-51:29
-75                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
-75-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:50:17-95
-75-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:50:25-92
-76            </intent-filter>
-77        </receiver>
-78    </application>
-79
-80</manifest>
+11    <!-- ┌──────────────────────────────────────────────────────────┐ -->
+12    <!-- │  APP PERMISSIONS                                         │ -->
+13    <!-- │  • INTERNET: Lets the app load web pages & speed tests.  │ -->
+14    <!-- │  • ACCESS/CHANGE_NETWORK_STATE: Lets you switch between  │ -->
+15    <!-- │    Wi-Fi and Mobile Data inside the app.                 │ -->
+16    <!-- │  • FOREGROUND_SERVICE & DATA_SYNC: Keeps web sessions    │ -->
+17    <!-- │    alive in the background without Android killing them. │ -->
+18    <!-- │  • POST_NOTIFICATIONS: Shows the active session notice.  │ -->
+19    <!-- │  • REQUEST_IGNORE_BATTERY_OPTIMIZATIONS: Lets you exempt │ -->
+20    <!-- │    the app from battery sleep mode (Doze).               │ -->
+21    <!-- └──────────────────────────────────────────────────────────┘ -->
+22    <uses-permission android:name="android.permission.INTERNET" />
+22-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:15:5-67
+22-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:15:22-64
+23    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+23-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:16:5-79
+23-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:16:22-76
+24    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+24-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:17:5-79
+24-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:17:22-76
+25    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+25-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:18:5-77
+25-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:18:22-74
+26    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+26-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:19:5-87
+26-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:19:22-84
+27    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+27-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:20:5-77
+27-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:20:22-74
+28    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+28-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:21:5-95
+28-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:21:22-92
+29
+30    <permission
+30-->[androidx.core:core:1.15.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\7b79dc331d7f0b2d149ef84df3114096\transformed\core-1.15.0\AndroidManifest.xml:22:5-24:47
+31        android:name="com.example.webviewapp.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+31-->[androidx.core:core:1.15.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\7b79dc331d7f0b2d149ef84df3114096\transformed\core-1.15.0\AndroidManifest.xml:23:9-81
+32        android:protectionLevel="signature" />
+32-->[androidx.core:core:1.15.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\7b79dc331d7f0b2d149ef84df3114096\transformed\core-1.15.0\AndroidManifest.xml:24:9-44
+33
+34    <uses-permission android:name="com.example.webviewapp.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" /> <!-- ┌──────────────────────────────────────────────────────────┐ -->
+34-->[androidx.core:core:1.15.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\7b79dc331d7f0b2d149ef84df3114096\transformed\core-1.15.0\AndroidManifest.xml:26:5-97
+34-->[androidx.core:core:1.15.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\7b79dc331d7f0b2d149ef84df3114096\transformed\core-1.15.0\AndroidManifest.xml:26:22-94
+35    <!-- │  APP SCREENS & BACKGROUND SERVICE                        │ -->
+36    <!-- │  Registers the main screen (MainActivity) and the        │ -->
+37    <!-- │  background worker (WebViewBackgroundService).           │ -->
+38    <!-- └──────────────────────────────────────────────────────────┘ -->
+39    <application
+39-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:28:5-47:19
+40        android:allowBackup="true"
+40-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:29:9-35
+41        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+41-->[androidx.core:core:1.15.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\7b79dc331d7f0b2d149ef84df3114096\transformed\core-1.15.0\AndroidManifest.xml:28:18-86
+42        android:debuggable="true"
+43        android:extractNativeLibs="false"
+44        android:label="WebViewApp"
+44-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:30:9-35
+45        android:theme="@style/Theme.AppCompat.Light.NoActionBar" >
+45-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:31:9-65
+46        <activity
+46-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:33:9-40:20
+47            android:name="com.example.webviewapp.MainActivity"
+47-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:34:13-41
+48            android:exported="true" >
+48-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:35:13-36
+49            <intent-filter>
+49-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:36:13-39:29
+50                <action android:name="android.intent.action.MAIN" />
+50-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:37:17-69
+50-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:37:25-66
+51
+52                <category android:name="android.intent.category.LAUNCHER" />
+52-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:38:17-77
+52-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:38:27-74
+53            </intent-filter>
+54        </activity>
+55
+56        <service
+56-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:42:9-45:56
+57            android:name="com.example.webviewapp.WebViewBackgroundService"
+57-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:43:13-53
+58            android:exported="false"
+58-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:44:13-37
+59            android:foregroundServiceType="dataSync" />
+59-->R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:45:13-53
+60
+61        <provider
+61-->[androidx.emoji2:emoji2:1.3.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\604b20e55a1fba5e41e1c72e2a626ce0\transformed\jetified-emoji2-1.3.0\AndroidManifest.xml:24:9-32:20
+62            android:name="androidx.startup.InitializationProvider"
+62-->[androidx.emoji2:emoji2:1.3.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\604b20e55a1fba5e41e1c72e2a626ce0\transformed\jetified-emoji2-1.3.0\AndroidManifest.xml:25:13-67
+63            android:authorities="com.example.webviewapp.androidx-startup"
+63-->[androidx.emoji2:emoji2:1.3.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\604b20e55a1fba5e41e1c72e2a626ce0\transformed\jetified-emoji2-1.3.0\AndroidManifest.xml:26:13-68
+64            android:exported="false" >
+64-->[androidx.emoji2:emoji2:1.3.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\604b20e55a1fba5e41e1c72e2a626ce0\transformed\jetified-emoji2-1.3.0\AndroidManifest.xml:27:13-37
+65            <meta-data
+65-->[androidx.emoji2:emoji2:1.3.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\604b20e55a1fba5e41e1c72e2a626ce0\transformed\jetified-emoji2-1.3.0\AndroidManifest.xml:29:13-31:52
+66                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+66-->[androidx.emoji2:emoji2:1.3.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\604b20e55a1fba5e41e1c72e2a626ce0\transformed\jetified-emoji2-1.3.0\AndroidManifest.xml:30:17-75
+67                android:value="androidx.startup" />
+67-->[androidx.emoji2:emoji2:1.3.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\604b20e55a1fba5e41e1c72e2a626ce0\transformed\jetified-emoji2-1.3.0\AndroidManifest.xml:31:17-49
+68            <meta-data
+68-->[androidx.lifecycle:lifecycle-process:2.6.2] C:\Users\vamsi\.gradle\caches\8.9\transforms\794fbf66c9d11329154f4c9a8db8e7cf\transformed\jetified-lifecycle-process-2.6.2\AndroidManifest.xml:29:13-31:52
+69                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+69-->[androidx.lifecycle:lifecycle-process:2.6.2] C:\Users\vamsi\.gradle\caches\8.9\transforms\794fbf66c9d11329154f4c9a8db8e7cf\transformed\jetified-lifecycle-process-2.6.2\AndroidManifest.xml:30:17-78
+70                android:value="androidx.startup" />
+70-->[androidx.lifecycle:lifecycle-process:2.6.2] C:\Users\vamsi\.gradle\caches\8.9\transforms\794fbf66c9d11329154f4c9a8db8e7cf\transformed\jetified-lifecycle-process-2.6.2\AndroidManifest.xml:31:17-49
+71            <meta-data
+71-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:29:13-31:52
+72                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+72-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:30:17-85
+73                android:value="androidx.startup" />
+73-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:31:17-49
+74        </provider>
+75
+76        <receiver
+76-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:34:9-52:20
+77            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+77-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:35:13-76
+78            android:directBootAware="false"
+78-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:36:13-44
+79            android:enabled="true"
+79-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:37:13-35
+80            android:exported="true"
+80-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:38:13-36
+81            android:permission="android.permission.DUMP" >
+81-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:39:13-57
+82            <intent-filter>
+82-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:40:13-42:29
+83                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+83-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:41:17-91
+83-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:41:25-88
+84            </intent-filter>
+85            <intent-filter>
+85-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:43:13-45:29
+86                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+86-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:44:17-85
+86-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:44:25-82
+87            </intent-filter>
+88            <intent-filter>
+88-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:46:13-48:29
+89                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+89-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:47:17-88
+89-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:47:25-85
+90            </intent-filter>
+91            <intent-filter>
+91-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:49:13-51:29
+92                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+92-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:50:17-95
+92-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\vamsi\.gradle\caches\8.9\transforms\4b53399b08fd52bcb2afe206ea8bc380\transformed\jetified-profileinstaller-1.3.1\AndroidManifest.xml:50:25-92
+93            </intent-filter>
+94        </receiver>
+95    </application>
+96
+97</manifest>

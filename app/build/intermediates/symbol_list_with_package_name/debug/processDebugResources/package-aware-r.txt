@@ -709,6 +709,10 @@ id alertTitle
 id always
 id appHeader
 id async
+id batteryCard
+id batteryOptBtn
+id batteryStatusText
+id batteryTitle
 id beginning
 id blocking
 id bottom
@@ -722,6 +726,7 @@ id content
 id contentPanel
 id cpuBar
 id cpuCard
+id cpuDetailText
 id cpuText
 id cpuValueText
 id custom
@@ -739,6 +744,7 @@ id forever
 id fragment_container_view_tag
 id gpuBar
 id gpuCard
+id gpuDetailText
 id gpuText
 id gpuValueText
 id group_divider
@@ -759,6 +765,12 @@ id list_item
 id message
 id middle
 id multiply
+id netAnyBtn
+id netMobileBtn
+id netWifiBtn
+id networkCard
+id networkStatusBadge
+id networkTitle
 id never
 id none
 id normal
@@ -803,6 +815,8 @@ id showHome
 id showTitle
 id spacer
 id special_effects_controller_view_tag
+id speedTestBtn
+id speedTestResultText
 id split_action_bar
 id src_atop
 id src_in
