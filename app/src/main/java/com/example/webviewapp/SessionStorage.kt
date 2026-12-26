@@ -4,8 +4,8 @@ import android.content.Context
 
 // ┌──────────────────────────────────────────────────────────┐
 // │  SETTINGS STORAGE                                        │
-// │  Saves all your visual, display, network, and worker     │
-// │  preferences on your phone so nothing resets on restart. │
+// │  Saves all your visual, display, logs, network, and      │
+// │  worker preferences so nothing resets on restart.        │
 // └──────────────────────────────────────────────────────────┘
 class SessionStorage(context: Context) {
 
@@ -45,6 +45,10 @@ class SessionStorage(context: Context) {
 
     fun getShowCpuGpuRow(): Boolean = prefs.getBoolean("show_cpu_gpu", true)
     fun saveShowCpuGpuRow(enabled: Boolean) = prefs.edit().putBoolean("show_cpu_gpu", enabled).apply()
+
+    // Automatically save logs to local .txt and .json files
+    fun getAutoSaveLogs(): Boolean = prefs.getBoolean("auto_save_logs", true)
+    fun saveAutoSaveLogs(enabled: Boolean) = prefs.edit().putBoolean("auto_save_logs", enabled).apply()
 
     // Dashboard live refresh speed in milliseconds (1000, 2000, or 5000)
     fun getRefreshIntervalMs(): Long = prefs.getLong("refresh_ms", 2000L)

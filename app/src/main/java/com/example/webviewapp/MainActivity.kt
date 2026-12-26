@@ -37,9 +37,10 @@ import androidx.core.view.WindowInsetsCompat
 import java.util.Locale
 
 // ┌──────────────────────────────────────────────────────────┐
-// │  MAIN SCREEN CONTROLLER (WebPulse v1.2.2)                │
-// │  Wires up the Dashboard, Live Console button, Settings,  │
-// │  Network & Speed Test, Battery exemption, and Workers.   │
+// │  MAIN SCREEN CONTROLLER (WebPulse v1.2.3)                │
+// │  Initializes local log backup, wires up the Dashboard,   │
+// │  Live Console, Settings, Network & Speed Test, and the   │
+// │  5 customizable Worker cards.                            │
 // └──────────────────────────────────────────────────────────┘
 class MainActivity : AppCompatActivity() {
 
@@ -97,6 +98,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WorkerLogManager.init(applicationContext)
         setContentView(R.layout.activity_main)
 
         val rootLayout = findViewById<LinearLayout>(R.id.rootLayout)

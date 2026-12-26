@@ -20,7 +20,8 @@ import androidx.core.view.WindowInsetsCompat
 // ┌──────────────────────────────────────────────────────────┐
 // │  LIVE CONSOLE & WORKER LOGS SCREEN                       │
 // │  Shows real-time activity from all 5 workers, JS page    │
-// │  consoles, and network events with per-worker filters.   │
+// │  consoles, and network events with full date & time,     │
+// │  per-worker filters, and local auto-save status.         │
 // └──────────────────────────────────────────────────────────┘
 class ConsoleActivity : AppCompatActivity() {
 
@@ -53,6 +54,7 @@ class ConsoleActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WorkerLogManager.init(applicationContext)
         storage = SessionStorage(this)
         selectedFilter = intent.getIntExtra(EXTRA_FILTER_SLOT, FILTER_ALL)
 
@@ -128,7 +130,7 @@ class ConsoleActivity : AppCompatActivity() {
             setPadding(dp(10), 0, dp(10), 0)
             setOnClickListener {
                 autoScrollEnabled = !autoScrollEnabled
-                styleAutoScrollBtn(theme, display)
+                styleAutoScrollBtn(theme)
             }
         }
 
@@ -211,7 +213,7 @@ class ConsoleActivity : AppCompatActivity() {
         rootLayout.addView(consoleBox)
         setContentView(rootLayout)
 
-        styleAutoScrollBtn(theme, display)
+        styleAutoScrollBtn(theme)
         renderFilterPills(theme, display)
         renderLogs(force = true)
     }
@@ -226,7 +228,7 @@ class ConsoleActivity : AppCompatActivity() {
         refreshHandler.removeCallbacks(refreshRunnable)
     }
 
-    private fun styleAutoScrollBtn(theme: AppTheme, display: DisplayConfig) {
+    private fun styleAutoScrollBtn(theme: AppTheme) {
         autoScrollBtn.background = ThemeConfig.pillDrawable(
             if (autoScrollEnabled) theme.accentColor else Color.parseColor("#1E293B"),
             dpF(8)
@@ -278,11 +280,6 @@ class ConsoleActivity : AppCompatActivity() {
         }
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  RENDER LOG ENTRIES                                      │
-    // │  Only redraws when new log lines arrive so scrolling     │
-    // │  stays smooth and battery-friendly.                      │
-    // └──────────────────────────────────────────────────────────┘
     private fun renderLogs(force: Boolean) {
         val filterArg = if (selectedFilter == FILTER_ALL) null else selectedFilter
         val logs = WorkerLogManager.getLogs(filterArg)
@@ -293,8 +290,9 @@ class ConsoleActivity : AppCompatActivity() {
         val theme = ThemeConfig.get(storage.getThemeIndex())
         val display = ThemeConfig.getDisplayConfig(this, storage, theme)
         val privacyMode = storage.getPrivacyMode()
+        val autoSave = if (storage.getAutoSaveLogs()) "Auto-Save (.txt/.json) ON" else "Auto-Save OFF"
 
-        countBadge.text = "${logs.size} event(s)  ·  Live updating"
+        countBadge.text = "${logs.size} event(s)  ·  $autoSave"
         logContainer.removeAllViews()
 
         if (logs.isEmpty()) {

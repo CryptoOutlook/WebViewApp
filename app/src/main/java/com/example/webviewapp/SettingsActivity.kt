@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.ViewGroup
@@ -26,7 +27,7 @@ import androidx.core.view.WindowInsetsCompat
 // │  DEDICATED SETTINGS PAGE                                 │
 // │  Lets you customize Theme, Font Family (including        │
 // │  Ubuntu), Font Size, Display Size, Card Shape, Privacy   │
-// │  Mode, Keep Screen On, Refresh Speed, and Browser tools. │
+// │  Mode, Keep Screen On, Local Log Backup, and Browser.    │
 // └──────────────────────────────────────────────────────────┘
 class SettingsActivity : AppCompatActivity() {
 
@@ -43,6 +44,7 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WorkerLogManager.init(applicationContext)
         storage = SessionStorage(this)
 
         rootLayout = LinearLayout(this).apply {
@@ -90,8 +92,8 @@ class SettingsActivity : AppCompatActivity() {
 
     // ┌──────────────────────────────────────────────────────────┐
     // │  BUILD ALL SETTINGS CARDS                                │
-    // │  Draws Appearance, Typography & Display Size, Dashboard  │
-    // │  Behavior, Auto-Reload, Browser Controls, and About.     │
+    // │  Draws Appearance, Typography & Display Size, Display    │
+    // │  Behavior, Logs & Backup, Auto-Reload, Browser, & About. │
     // └──────────────────────────────────────────────────────────┘
     private fun renderSettings() {
         val theme = ThemeConfig.get(storage.getThemeIndex())
@@ -294,7 +296,50 @@ class SettingsActivity : AppCompatActivity() {
         )
         container.addView(displayBehaviorCard)
 
-        // 4. Auto-Reload Timer Card
+        // 4. Logs & Local Backup Card
+        val logsCard = createCard(theme, display)
+        logsCard.addView(sectionTitle(if (iconsOn) "📝 LOGS & LOCAL BACKUP" else "LOGS & LOCAL BACKUP", theme, display))
+
+        logsCard.addView(
+            createSwitchRow(
+                title = "Auto-Save Logs (.txt & .json)",
+                subtitle = "Automatically writes worker & system logs to local storage",
+                checked = storage.getAutoSaveLogs(),
+                theme = theme,
+                display = display
+            ) { checked ->
+                storage.saveAutoSaveLogs(checked)
+                renderSettings()
+            }
+        )
+
+        logsCard.addView(TextView(this).apply {
+            text = "Saved to: ${WorkerLogManager.getLogPathsSummary(this@SettingsActivity)}"
+            textSize = 10.5f * display.fontScale
+            typeface = Typeface.MONOSPACE
+            setTextColor(Color.parseColor("#94A3B8"))
+            setPadding(0, dp(8), 0, dp(10))
+        })
+
+        val openConsoleBtn = Button(this).apply {
+            text = if (iconsOn) "🖥️ Open Live Console" else "Open Live Console"
+            isAllCaps = false
+            textSize = 12.5f * display.fontScale
+            typeface = Typeface.create(display.typeface, Typeface.BOLD)
+            setTextColor(theme.textOnAccent)
+            background = ThemeConfig.pillDrawable(theme.accentColor, dpF(10))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp((38 * display.densityScale).toInt())
+            )
+            setOnClickListener {
+                startActivity(Intent(this@SettingsActivity, ConsoleActivity::class.java))
+            }
+        }
+        logsCard.addView(openConsoleBtn)
+        container.addView(logsCard)
+
+        // 5. Auto-Reload Timer Card
         val reloadCard = createCard(theme, display)
         reloadCard.addView(sectionTitle(if (iconsOn) "🔄 AUTO-RELOAD INTERVAL" else "AUTO-RELOAD INTERVAL", theme, display))
         reloadCard.addView(subLabel("Automatically refreshes active background workers on a schedule.", display))
@@ -316,7 +361,7 @@ class SettingsActivity : AppCompatActivity() {
         )
         container.addView(reloadCard)
 
-        // 5. Browser Controls Card
+        // 6. Browser Controls Card
         val browserCard = createCard(theme, display)
         browserCard.addView(sectionTitle(if (iconsOn) "🌐 BROWSER CONTROLS" else "BROWSER CONTROLS", theme, display))
 
@@ -350,11 +395,7 @@ class SettingsActivity : AppCompatActivity() {
         browserCard.addView(clearBtn)
         container.addView(browserCard)
 
-        // ┌──────────────────────────────────────────────────────────┐
-        // │  ABOUT CARD (AUTOMATIC VERSION & DEVELOPER NAME)         │
-        // │  Reads versionName and DEVELOPER_NAME directly from      │
-        // │  build.gradle.kts via BuildConfig.                       │
-        // └──────────────────────────────────────────────────────────┘
+        // 7. About Card (reads versionName, DEVELOPER_NAME, and GITHUB_URL from build.gradle.kts)
         val aboutCard = createCard(theme, display)
         aboutCard.addView(sectionTitle(if (iconsOn) "ℹ️ ABOUT" else "ABOUT", theme, display))
         aboutCard.addView(TextView(this).apply {
@@ -369,10 +410,20 @@ class SettingsActivity : AppCompatActivity() {
             textSize = 12f * display.fontScale
             typeface = Typeface.create(display.typeface, Typeface.BOLD)
             setTextColor(theme.accentColor)
-            setPadding(0, 0, 0, dp(6))
+            setPadding(0, 0, 0, dp(4))
         })
         aboutCard.addView(TextView(this).apply {
-            text = "Multi-worker background WebView manager with live stats, network routing, custom display & typography, and interactive preview."
+            text = if (iconsOn) "🔗 ${BuildConfig.GITHUB_URL}" else BuildConfig.GITHUB_URL
+            textSize = 12f * display.fontScale
+            typeface = display.typeface
+            setTextColor(Color.parseColor("#38BDF8"))
+            setPadding(0, 0, 0, dp(8))
+            setOnClickListener {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.GITHUB_URL)))
+            }
+        })
+        aboutCard.addView(TextView(this).apply {
+            text = "Multi-worker background WebView manager with live stats, network routing, custom display & typography, and local log backup."
             textSize = 12f * display.fontScale
             typeface = display.typeface
             setTextColor(Color.parseColor("#94A3B8"))

@@ -5,8 +5,8 @@ plugins {
 
 // ┌──────────────────────────────────────────────────────────┐
 // │  APP BUILD & VERSION SETTINGS                            │
-// │  Sets the app version (1.2.2), turns on BuildConfig so   │
-// │  the app can read your version and developer name.       │
+// │  Sets the app version (1.2.3), turns on BuildConfig, and │
+// │  stores Developer Name & GitHub URL for the About card.  │
 // └──────────────────────────────────────────────────────────┘
 android {
     namespace = "com.example.webviewapp"
@@ -16,11 +16,11 @@ android {
         applicationId = "com.example.webviewapp"
         minSdk = 24
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.2.2"
+        versionCode = 6
+        versionName = "1.2.3"
 
-        // Replace "Your Name" below with your actual name
-        buildConfigField("String", "DEVELOPER_NAME", "\"Your Name\"")
+        buildConfigField("String", "DEVELOPER_NAME", "\"Vamsi Krishna B\"")
+        buildConfigField("String", "GITHUB_URL", "\"https://github.com/CryptoOutlook\"")
     }
 
     buildFeatures {

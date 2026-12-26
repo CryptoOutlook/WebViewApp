@@ -74,7 +74,13 @@ class WebViewBackgroundService : Service() {
         }
     }
 
+    override fun onCreate() {
+        super.onCreate()
+        WorkerLogManager.init(applicationContext)
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        WorkerLogManager.init(applicationContext)
         when (intent?.action) {
             ACTION_START -> {
                 val slot = intent.getIntExtra(EXTRA_SLOT, 0)
@@ -96,11 +102,6 @@ class WebViewBackgroundService : Service() {
         return START_NOT_STICKY
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  START A WORKER                                          │
-    // │  Creates (or reuses) a hidden browser for this slot and  │
-    // │  logs page loads, errors, and JS console messages.       │
-    // └──────────────────────────────────────────────────────────┘
     @SuppressLint("SetJavaScriptEnabled")
     private fun startNode(slot: Int, url: String) {
         val storage = SessionStorage(applicationContext)
@@ -142,7 +143,6 @@ class WebViewBackgroundService : Service() {
                     }
                 }
 
-                // Captures JavaScript console.log / console.error from the running web page
                 webChromeClient = object : WebChromeClient() {
                     override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
                         consoleMessage?.let { msg ->
@@ -178,10 +178,6 @@ class WebViewBackgroundService : Service() {
         scheduleAutoReload()
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  STOP A WORKER                                           │
-    // │  Closes the hidden browser to free memory and logs it.   │
-    // └──────────────────────────────────────────────────────────┘
     private fun stopNode(slot: Int) {
         val workerName = SessionStorage(applicationContext).getWorkerName(slot)
         webViews.remove(slot)?.let { view ->

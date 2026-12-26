@@ -7,8 +7,10 @@ public final class BuildConfig {
   public static final boolean DEBUG = Boolean.parseBoolean("true");
   public static final String APPLICATION_ID = "com.example.webviewapp";
   public static final String BUILD_TYPE = "debug";
-  public static final int VERSION_CODE = 5;
-  public static final String VERSION_NAME = "1.2.2";
+  public static final int VERSION_CODE = 6;
+  public static final String VERSION_NAME = "1.2.3";
   // Field from default config.
-  public static final String DEVELOPER_NAME = "Your Name";
+  public static final String DEVELOPER_NAME = "Vamsi Krishna B";
+  // Field from default config.
+  public static final String GITHUB_URL = "https://github.com/CryptoOutlook";
 }
