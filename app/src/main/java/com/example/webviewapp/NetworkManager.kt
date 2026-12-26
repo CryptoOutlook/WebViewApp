@@ -9,12 +9,8 @@ import android.os.Handler
 import android.os.Looper
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 
-// ┌──────────────────────────────────────────────────────────┐
-// │  NETWORK MODE OPTIONS                                    │
-// │  The three internet modes you can choose on the          │
-// │  Dashboard: Automatic (Any), Wi-Fi only, or Mobile only. │
-// └──────────────────────────────────────────────────────────┘
 enum class NetworkMode(val label: String) {
     ANY("Any"),
     WIFI_ONLY("Wi-Fi"),
@@ -24,8 +20,8 @@ enum class NetworkMode(val label: String) {
 // ┌──────────────────────────────────────────────────────────┐
 // │  NETWORK MANAGER                                         │
 // │  Controls which internet connection the entire app uses  │
-// │  (even forcing Mobile Data while Wi-Fi is connected)     │
-// │  and runs the Ping & Download Speed Test on demand.      │
+// │  (Any / Wi-Fi / Mobile), runs Speed Tests, and logs      │
+// │  every network event to the Live Console.                │
 // └──────────────────────────────────────────────────────────┘
 class NetworkManager(context: Context) {
 
@@ -37,17 +33,13 @@ class NetworkManager(context: Context) {
     var currentStatusText: String = "Checking..."
         private set
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  APPLY NETWORK MODE                                      │
-    // │  Tells Android to route all app traffic through Any,     │
-    // │  Wi-Fi only, or Mobile Data only.                        │
-    // └──────────────────────────────────────────────────────────┘
     fun applyMode(mode: NetworkMode, onStatusChanged: (String) -> Unit) {
         unregisterCallback()
 
         if (mode == NetworkMode.ANY) {
             connectivityManager.bindProcessToNetwork(null)
             currentStatusText = getDefaultTransportLabel()
+            WorkerLogManager.log(-1, "Network", LogLevel.INFO, "Mode: Any ($currentStatusText)")
             onStatusChanged(currentStatusText)
             return
         }
@@ -68,6 +60,7 @@ class NetworkManager(context: Context) {
         } else {
             "Connecting Mobile..."
         }
+        WorkerLogManager.log(-1, "Network", LogLevel.INFO, "Switching to ${mode.label}...")
         onStatusChanged(currentStatusText)
 
         val callback = object : ConnectivityManager.NetworkCallback() {
@@ -79,6 +72,7 @@ class NetworkManager(context: Context) {
                     "Mobile Only (Bound)"
                 }
                 currentStatusText = label
+                WorkerLogManager.log(-1, "Network", LogLevel.SUCCESS, label)
                 mainHandler.post { onStatusChanged(label) }
             }
 
@@ -90,6 +84,7 @@ class NetworkManager(context: Context) {
                     "Mobile Data Lost"
                 }
                 currentStatusText = label
+                WorkerLogManager.log(-1, "Network", LogLevel.WARN, label)
                 mainHandler.post { onStatusChanged(label) }
             }
 
@@ -101,6 +96,7 @@ class NetworkManager(context: Context) {
                     "Mobile Data Unavailable"
                 }
                 currentStatusText = label
+                WorkerLogManager.log(-1, "Network", LogLevel.ERROR, label)
                 mainHandler.post { onStatusChanged(label) }
             }
         }
@@ -110,15 +106,11 @@ class NetworkManager(context: Context) {
             connectivityManager.requestNetwork(request, callback, 6000)
         } catch (e: SecurityException) {
             currentStatusText = "Permission missing"
+            WorkerLogManager.log(-1, "Network", LogLevel.ERROR, "Network permission missing")
             onStatusChanged(currentStatusText)
         }
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  CHECK CURRENT CONNECTION                                │
-    // │  Reads whether the phone is currently using Wi-Fi,       │
-    // │  Mobile Data, Ethernet, or is Offline.                   │
-    // └──────────────────────────────────────────────────────────┘
     fun getDefaultTransportLabel(): String {
         val network = connectivityManager.activeNetwork ?: return "Offline"
         val caps = connectivityManager.getNetworkCapabilities(network) ?: return "Offline"
@@ -130,13 +122,8 @@ class NetworkManager(context: Context) {
         }
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  RUN SPEED TEST                                          │
-    // │  1. Pings a fast server to measure response time (ms).   │
-    // │  2. Downloads a small 2 MB test file to calculate speed  │
-    // │     in Mbps using whichever network mode is active.      │
-    // └──────────────────────────────────────────────────────────┘
     fun runSpeedTest(onResult: (pingMs: Long, mbps: Double, error: String?) -> Unit) {
+        WorkerLogManager.log(-1, "SpeedTest", LogLevel.INFO, "Starting ping & download test...")
         Thread {
             try {
                 val boundNetwork = connectivityManager.boundNetworkForProcess
@@ -172,18 +159,17 @@ class NetworkManager(context: Context) {
                 val elapsedSec = ((System.nanoTime() - dlStart) / 1_000_000_000.0).coerceAtLeast(0.01)
                 val mbps = (totalBytes * 8.0) / (elapsedSec * 1_000_000.0)
 
+                val summary = String.format(Locale.US, "Ping: %d ms · Down: %.2f Mbps", pingMs, mbps)
+                WorkerLogManager.log(-1, "SpeedTest", LogLevel.SUCCESS, summary)
                 mainHandler.post { onResult(pingMs, mbps, null) }
             } catch (e: Exception) {
-                mainHandler.post { onResult(0L, 0.0, e.message ?: "Test failed") }
+                val err = e.message ?: "Test failed"
+                WorkerLogManager.log(-1, "SpeedTest", LogLevel.ERROR, err)
+                mainHandler.post { onResult(0L, 0.0, err) }
             }
         }.start()
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  CLEAN UP ON APP EXIT                                    │
-    // │  Releases the custom network request and returns the     │
-    // │  phone to normal automatic internet routing.             │
-    // └──────────────────────────────────────────────────────────┘
     fun release() {
         unregisterCallback()
         connectivityManager.bindProcessToNetwork(null)
@@ -199,4 +185,3 @@ class NetworkManager(context: Context) {
         activeCallback = null
     }
 }
-

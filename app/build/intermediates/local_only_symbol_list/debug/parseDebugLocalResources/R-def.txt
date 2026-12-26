@@ -1,5 +1,6 @@
 R_DEF: Internal format may change without notice
 local
+drawable ic_console
 drawable ic_mobile_data
 drawable ic_settings_sliders
 drawable ic_wifi
@@ -14,6 +15,7 @@ id batteryCard
 id batteryOptBtn
 id batteryStatusText
 id batteryTitle
+id consoleBtn
 id cpuBar
 id cpuCard
 id cpuDetailText

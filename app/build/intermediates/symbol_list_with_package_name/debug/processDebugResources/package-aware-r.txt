@@ -624,6 +624,7 @@ drawable ic_call_answer_video
 drawable ic_call_answer_video_low
 drawable ic_call_decline
 drawable ic_call_decline_low
+drawable ic_console
 drawable ic_mobile_data
 drawable ic_settings_sliders
 drawable ic_wifi
@@ -725,6 +726,7 @@ id checkbox
 id checked
 id chronometer
 id collapseActionView
+id consoleBtn
 id content
 id contentPanel
 id cpuBar

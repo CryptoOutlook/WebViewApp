@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:2:1-57:12
-INJECTED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:2:1-57:12
-INJECTED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:2:1-57:12
-INJECTED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:2:1-57:12
+ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:2:1-61:12
+INJECTED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:2:1-61:12
+INJECTED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:2:1-61:12
+INJECTED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:2:1-61:12
 MERGED from [androidx.appcompat:appcompat-resources:1.7.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\091575ed801fad73245ffd888d7465bd\transformed\jetified-appcompat-resources-1.7.0\AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.appcompat:appcompat:1.7.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\f5fd0c4db23e1df5b60830f4c7dda1ab\transformed\appcompat-1.7.0\AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.fragment:fragment:1.5.4] C:\Users\vamsi\.gradle\caches\8.9\transforms\51ebda3cadd3a041dfb087818280897b\transformed\fragment-1.5.4\AndroidManifest.xml:17:1-24:12
@@ -74,8 +74,8 @@ ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:21:5-95
 	android:name
 		ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:21:22-92
 application
-ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:28:5-55:19
-INJECTED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:28:5-55:19
+ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:28:5-59:19
+INJECTED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:28:5-59:19
 MERGED from [androidx.emoji2:emoji2:1.3.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\604b20e55a1fba5e41e1c72e2a626ce0\transformed\jetified-emoji2-1.3.0\AndroidManifest.xml:23:5-33:19
 MERGED from [androidx.emoji2:emoji2:1.3.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\604b20e55a1fba5e41e1c72e2a626ce0\transformed\jetified-emoji2-1.3.0\AndroidManifest.xml:23:5-33:19
 MERGED from [androidx.core:core:1.15.0] C:\Users\vamsi\.gradle\caches\8.9\transforms\7b79dc331d7f0b2d149ef84df3114096\transformed\core-1.15.0\AndroidManifest.xml:28:5-89
@@ -126,14 +126,20 @@ ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:46:9-48:4
 		ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:48:13-37
 	android:name
 		ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:47:13-44
-service#com.example.webviewapp.WebViewBackgroundService
-ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:50:9-53:56
+activity#com.example.webviewapp.ConsoleActivity
+ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:50:9-52:40
 	android:exported
 		ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:52:13-37
-	android:foregroundServiceType
-		ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:53:13-53
 	android:name
-		ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:51:13-53
+		ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:51:13-44
+service#com.example.webviewapp.WebViewBackgroundService
+ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:54:9-57:56
+	android:exported
+		ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:56:13-37
+	android:foregroundServiceType
+		ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:57:13-53
+	android:name
+		ADDED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml:55:13-53
 uses-sdk
 INJECTED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from R:\project_apps\WebViewApp\app\src\main\AndroidManifest.xml

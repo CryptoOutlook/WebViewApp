@@ -23,7 +23,7 @@
     <!-- ┌──────────────────────────────────────────────────────────┐ -->
     <!-- │  APP SCREENS & BACKGROUND SERVICE                        │ -->
     <!-- │  Registers MainActivity, SettingsActivity,               │ -->
-    <!-- │  PreviewActivity, and WebViewBackgroundService.          │ -->
+    <!-- │  PreviewActivity, ConsoleActivity, and the Service.      │ -->
     <!-- └──────────────────────────────────────────────────────────┘ -->
     <application
         android:allowBackup="true"
@@ -47,6 +47,10 @@
             android:name=".PreviewActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ConsoleActivity"
+            android:exported="false" />
+
         <service
             android:name=".WebViewBackgroundService"
             android:exported="false"
@@ -55,4 +59,3 @@
     </application>
 
 </manifest>
-

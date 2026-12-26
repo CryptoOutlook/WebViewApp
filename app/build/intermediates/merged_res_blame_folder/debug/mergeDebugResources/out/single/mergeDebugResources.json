@@ -1,5 +1,9 @@
 [
     {
+        "merged": "com.example.webviewapp-debug-28:/drawable_ic_console.xml.flat",
+        "source": "com.example.webviewapp-main-30:/drawable/ic_console.xml"
+    },
+    {
         "merged": "com.example.webviewapp-debug-28:/drawable_ic_wifi.xml.flat",
         "source": "com.example.webviewapp-main-30:/drawable/ic_wifi.xml"
     },

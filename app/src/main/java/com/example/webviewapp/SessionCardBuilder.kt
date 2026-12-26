@@ -14,9 +14,9 @@ import android.widget.ToggleButton
 
 // ┌──────────────────────────────────────────────────────────┐
 // │  SESSION CARD BUILDER                                    │
-// │  Creates each Worker card on the Sessions tab, applying  │
-// │  your Font Style, Font Size, Display Density, Card       │
-// │  Corner Shape, and Privacy Mode (URL masking).           │
+// │  Creates each Worker card on the Sessions tab with a     │
+// │  compact "Logs" button in the header, live status badge, │
+// │  Preview, Start/Reload, Stop, and Auto-Start controls.   │
 // └──────────────────────────────────────────────────────────┘
 object SessionCardBuilder {
 
@@ -30,6 +30,7 @@ object SessionCardBuilder {
         display: DisplayConfig,
         privacyMode: Boolean,
         onEditUrl: () -> Unit,
+        onOpenLogs: () -> Unit,
         onPreview: () -> Unit,
         onStart: () -> Unit,
         onStop: () -> Unit,
@@ -63,7 +64,7 @@ object SessionCardBuilder {
             ).apply { setMargins(0, 0, 0, gapBottom) }
         }
 
-        // Top row: Custom Worker Name on the left, live status pill on the right
+        // Top row: Custom Worker Name on the left, Logs pill + Status badge on the right
         val headerRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -82,6 +83,20 @@ object SessionCardBuilder {
             ellipsize = TextUtils.TruncateAt.END
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 .apply { setMargins(0, 0, context.dp(8), 0) }
+        }
+
+        val logsChip = TextView(context).apply {
+            text = "Logs"
+            textSize = 10.5f * display.fontScale
+            typeface = Typeface.create(display.typeface, Typeface.BOLD)
+            setTextColor(Color.parseColor("#CBD5E1"))
+            setPadding(context.dp(9), context.dp(4), context.dp(9), context.dp(4))
+            background = ThemeConfig.pillDrawable(Color.parseColor("#1E293B"), context.dpF(50))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, 0, context.dp(6), 0) }
+            setOnClickListener { onOpenLogs() }
         }
 
         val (badgeText, badgeTextColor, badgeBgHex) = when (status) {
@@ -104,6 +119,7 @@ object SessionCardBuilder {
         }
 
         headerRow.addView(nameLabel)
+        headerRow.addView(logsChip)
         headerRow.addView(statusBadge)
 
         // Website URL (masked when Privacy Mode is on; tap anytime to edit)

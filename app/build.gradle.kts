@@ -5,9 +5,8 @@ plugins {
 
 // ┌──────────────────────────────────────────────────────────┐
 // │  APP BUILD & VERSION SETTINGS                            │
-// │  Sets the app version (1.2.1), turns on BuildConfig so   │
-// │  the app can read your version and developer name, and   │
-// │  stores your name for the About section.                 │
+// │  Sets the app version (1.2.2), turns on BuildConfig so   │
+// │  the app can read your version and developer name.       │
 // └──────────────────────────────────────────────────────────┘
 android {
     namespace = "com.example.webviewapp"
@@ -17,15 +16,13 @@ android {
         applicationId = "com.example.webviewapp"
         minSdk = 24
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.2.1"
+        versionCode = 5
+        versionName = "1.2.2"
 
         // Replace "Your Name" below with your actual name
-        buildConfigField("String", "DEVELOPER_NAME", "\"Vamsi Krishna B\"")
+        buildConfigField("String", "DEVELOPER_NAME", "\"Your Name\"")
     }
 
-    // Turns on BuildConfig generation so Kotlin files can read
-    // BuildConfig.VERSION_NAME and BuildConfig.DEVELOPER_NAME
     buildFeatures {
         buildConfig = true
     }

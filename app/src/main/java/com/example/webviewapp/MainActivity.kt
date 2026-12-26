@@ -37,10 +37,9 @@ import androidx.core.view.WindowInsetsCompat
 import java.util.Locale
 
 // ┌──────────────────────────────────────────────────────────┐
-// │  MAIN SCREEN CONTROLLER (WebPulse)                       │
-// │  Wires up the Dashboard, custom Display & Font settings, │
-// │  true Wi-Fi / Mobile icons, Network & Speed Test,        │
-// │  Battery exemption, and the 5 Worker cards.              │
+// │  MAIN SCREEN CONTROLLER (WebPulse v1.2.2)                │
+// │  Wires up the Dashboard, Live Console button, Settings,  │
+// │  Network & Speed Test, Battery exemption, and Workers.   │
 // └──────────────────────────────────────────────────────────┘
 class MainActivity : AppCompatActivity() {
 
@@ -150,6 +149,12 @@ class MainActivity : AppCompatActivity() {
             updateDashboardStats(theme, display)
         }
 
+        // Open Live Console (all logs)
+        findViewById<ImageButton>(R.id.consoleBtn).setOnClickListener {
+            startActivity(Intent(this, ConsoleActivity::class.java))
+        }
+
+        // Open Settings page
         findViewById<ImageButton>(R.id.settingsBtn).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
@@ -200,11 +205,6 @@ class MainActivity : AppCompatActivity() {
         applyTheme()
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  PAUSE & RESUME LIFECYCLE                                │
-    // │  Reloads any Display, Font, or Theme changes made in     │
-    // │  Settings and applies Keep Screen On if enabled.         │
-    // └──────────────────────────────────────────────────────────┘
     override fun onResume() {
         super.onResume()
         currentThemeIndex = storage.getThemeIndex()
@@ -377,11 +377,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  APPLY THEME, FONT & DISPLAY SETTINGS                    │
-    // │  Paints the screen with your chosen palette, Font Style, │
-    // │  Font Size, Display Density, and tinted Settings icon.   │
-    // └──────────────────────────────────────────────────────────┘
     private fun applyTheme() {
         val theme = ThemeConfig.get(currentThemeIndex)
         val display = ThemeConfig.getDisplayConfig(this, storage, theme)
@@ -396,6 +391,11 @@ class MainActivity : AppCompatActivity() {
             textSize = 22f * display.fontScale
             setTextColor(theme.accentColor)
             typeface = Typeface.create(display.typeface, Typeface.BOLD)
+        }
+
+        findViewById<ImageButton>(R.id.consoleBtn).apply {
+            background = ThemeConfig.pillDrawable(theme.cardColor, dpF(10))
+            imageTintList = ColorStateList.valueOf(theme.accentColor)
         }
 
         findViewById<ImageButton>(R.id.settingsBtn).apply {
@@ -450,12 +450,6 @@ class MainActivity : AppCompatActivity() {
         renderSessionCards(theme, display)
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  UPDATE DASHBOARD CARDS                                  │
-    // │  Refreshes all Dashboard cards with live stats, custom   │
-    // │  spacing, optional CPU/GPU row, and true Wi-Fi / Mobile  │
-    // │  vector icons.                                           │
-    // └──────────────────────────────────────────────────────────┘
     private fun updateDashboardStats(theme: AppTheme, display: DisplayConfig) {
         val activeMap = WebViewBackgroundService.activeStartTimes
         val runningCount = activeMap.size
@@ -547,7 +541,7 @@ class MainActivity : AppCompatActivity() {
             cpuGpuRow.visibility = View.GONE
         }
 
-        // 4. Network & Speed Test Card (with true Wi-Fi & Mobile Data vector icons)
+        // 4. Network & Speed Test Card
         val netCard = findViewById<LinearLayout>(R.id.networkCard)
         netCard.setPadding(padH, padV, padH, padV)
         ThemeConfig.styleCard(netCard, theme.cardColor, Color.parseColor("#263042"), dpF(display.cornerRadiusDp))
@@ -850,6 +844,12 @@ class MainActivity : AppCompatActivity() {
                 display = display,
                 privacyMode = privacyMode,
                 onEditUrl = { openUrlDialog(preselectedSlot = i) },
+                onOpenLogs = {
+                    val intent = Intent(this, ConsoleActivity::class.java).apply {
+                        putExtra(ConsoleActivity.EXTRA_FILTER_SLOT, i)
+                    }
+                    startActivity(intent)
+                },
                 onPreview = {
                     val intent = Intent(this, PreviewActivity::class.java).apply {
                         putExtra(PreviewActivity.EXTRA_WORKER_NAME, workerNames[i])

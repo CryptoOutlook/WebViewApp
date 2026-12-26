@@ -8,8 +8,8 @@
 
     <!-- ┌──────────────────────────────────────────────────────────┐ -->
     <!-- │  TOP HEADER BAR                                          │ -->
-    <!-- │  Shows the unified "WebPulse" title on the left and the  │ -->
-    <!-- │  custom vector sliders Settings icon on the right.       │ -->
+    <!-- │  Shows "WebPulse" on the left, plus the Live Console     │ -->
+    <!-- │  button and custom Settings sliders icon on the right.   │ -->
     <!-- └──────────────────────────────────────────────────────────┘ -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -28,6 +28,15 @@
             android:text="WebPulse"
             android:textSize="22sp"
             android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/consoleBtn"
+            android:layout_width="42dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="Live Console"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_console" />
 
         <ImageButton
             android:id="@+id/settingsBtn"

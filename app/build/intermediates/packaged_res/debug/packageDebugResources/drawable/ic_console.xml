@@ -1,0 +1,36 @@
+<!-- Put this file in: app/src/main/res/drawable/ic_console.xml -->
+<!-- ┌──────────────────────────────────────────────────────────┐ -->
+<!-- │  LIVE CONSOLE ICON                                       │ -->
+<!-- │  A crisp terminal/log window icon for opening the Live   │ -->
+<!-- │  Console directly from the top bar.                      │ -->
+<!-- └──────────────────────────────────────────────────────────┘ -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp"
+    android:height="22dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Outer terminal frame -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M4,5 L20,5 C21.1,5 22,5.9 22,7 L22,17 C22,18.1 21.1,19 20,19 L4,19 C2.9,19 2,18.1 2,17 L2,7 C2,5.9 2.9,5 4,5 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.9" />
+
+    <!-- Prompt chevron ">" -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M6.5,9.5 L10,12.5 L6.5,15.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2" />
+
+    <!-- Cursor underscore "_" -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,15.5 L17.5,15.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2" />
+</vector>

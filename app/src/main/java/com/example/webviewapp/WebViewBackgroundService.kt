@@ -11,6 +11,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.webkit.ConsoleMessage
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -34,8 +36,8 @@ enum class NodeLoadStatus {
 // ┌──────────────────────────────────────────────────────────┐
 // │  BACKGROUND WEBVIEW SERVICE                              │
 // │  Keeps up to 5 hidden web browser workers running in the │
-// │  background, tracks real page load status, applies       │
-// │  Desktop Mode, and handles the Auto-Reload timer.        │
+// │  background, logs every load/error/JS console event to   │
+// │  WorkerLogManager, and manages Auto-Reload.              │
 // └──────────────────────────────────────────────────────────┘
 class WebViewBackgroundService : Service() {
 
@@ -58,10 +60,13 @@ class WebViewBackgroundService : Service() {
     private val reloadHandler = Handler(Looper.getMainLooper())
     private val reloadRunnable = object : Runnable {
         override fun run() {
-            val intervalSec = SessionStorage(applicationContext).getAutoReloadSeconds()
+            val storage = SessionStorage(applicationContext)
+            val intervalSec = storage.getAutoReloadSeconds()
             if (intervalSec > 0 && webViews.isNotEmpty()) {
                 webViews.forEach { (slot, view) ->
                     nodeStatuses[slot] = NodeLoadStatus.LOADING
+                    val name = storage.getWorkerName(slot)
+                    WorkerLogManager.log(slot, name, LogLevel.INFO, "Auto-reload triggered (${intervalSec}s)")
                     view.reload()
                 }
                 reloadHandler.postDelayed(this, intervalSec * 1000L)
@@ -69,11 +74,6 @@ class WebViewBackgroundService : Service() {
         }
     }
 
-    // ┌──────────────────────────────────────────────────────────┐
-    // │  HANDLE COMMANDS                                         │
-    // │  Receives Start, Stop, or Settings-Update commands from  │
-    // │  MainActivity or SettingsActivity.                       │
-    // └──────────────────────────────────────────────────────────┘
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> {
@@ -98,24 +98,32 @@ class WebViewBackgroundService : Service() {
 
     // ┌──────────────────────────────────────────────────────────┐
     // │  START A WORKER                                          │
-    // │  Creates (or reuses) a hidden browser for this slot,     │
-    // │  watches page load success/error, and loads the URL.     │
+    // │  Creates (or reuses) a hidden browser for this slot and  │
+    // │  logs page loads, errors, and JS console messages.       │
     // └──────────────────────────────────────────────────────────┘
     @SuppressLint("SetJavaScriptEnabled")
     private fun startNode(slot: Int, url: String) {
-        val desktopMode = SessionStorage(applicationContext).getDesktopMode()
+        val storage = SessionStorage(applicationContext)
+        val workerName = storage.getWorkerName(slot)
+        val desktopMode = storage.getDesktopMode()
+
         val webView = webViews.getOrPut(slot) {
             WebView(applicationContext).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
+
                 webViewClient = object : WebViewClient() {
                     override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
                         nodeStatuses[slot] = NodeLoadStatus.LOADING
+                        val name = SessionStorage(applicationContext).getWorkerName(slot)
+                        WorkerLogManager.log(slot, name, LogLevel.INFO, "Loading ${url ?: ""}")
                     }
 
                     override fun onPageFinished(view: WebView?, url: String?) {
+                        val name = SessionStorage(applicationContext).getWorkerName(slot)
                         if (nodeStatuses[slot] != NodeLoadStatus.ERROR) {
                             nodeStatuses[slot] = NodeLoadStatus.ONLINE
+                            WorkerLogManager.log(slot, name, LogLevel.SUCCESS, "Online: ${url ?: ""}")
                         }
                     }
 
@@ -126,7 +134,27 @@ class WebViewBackgroundService : Service() {
                     ) {
                         if (request?.isForMainFrame == true) {
                             nodeStatuses[slot] = NodeLoadStatus.ERROR
+                            val name = SessionStorage(applicationContext).getWorkerName(slot)
+                            val desc = error?.description?.toString() ?: "Load failed"
+                            val code = error?.errorCode ?: -1
+                            WorkerLogManager.log(slot, name, LogLevel.ERROR, "Error ($code): $desc")
                         }
+                    }
+                }
+
+                // Captures JavaScript console.log / console.error from the running web page
+                webChromeClient = object : WebChromeClient() {
+                    override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
+                        consoleMessage?.let { msg ->
+                            val name = SessionStorage(applicationContext).getWorkerName(slot)
+                            val level = when (msg.messageLevel()) {
+                                ConsoleMessage.MessageLevel.ERROR -> LogLevel.ERROR
+                                ConsoleMessage.MessageLevel.WARNING -> LogLevel.WARN
+                                else -> LogLevel.INFO
+                            }
+                            WorkerLogManager.log(slot, name, level, "[JS] ${msg.message()}")
+                        }
+                        return true
                     }
                 }
             }
@@ -139,6 +167,7 @@ class WebViewBackgroundService : Service() {
         }
 
         nodeStatuses[slot] = NodeLoadStatus.LOADING
+        WorkerLogManager.log(slot, workerName, LogLevel.INFO, "Worker started → $url")
         webView.loadUrl(url)
 
         if (!activeStartTimes.containsKey(slot)) {
@@ -151,13 +180,14 @@ class WebViewBackgroundService : Service() {
 
     // ┌──────────────────────────────────────────────────────────┐
     // │  STOP A WORKER                                           │
-    // │  Closes the hidden browser to free memory. If no workers │
-    // │  remain active, shuts down the background service.       │
+    // │  Closes the hidden browser to free memory and logs it.   │
     // └──────────────────────────────────────────────────────────┘
     private fun stopNode(slot: Int) {
+        val workerName = SessionStorage(applicationContext).getWorkerName(slot)
         webViews.remove(slot)?.let { view ->
             view.stopLoading()
             view.destroy()
+            WorkerLogManager.log(slot, workerName, LogLevel.WARN, "Worker stopped")
         }
         activeStartTimes.remove(slot)
         nodeStatuses.remove(slot)
@@ -172,7 +202,9 @@ class WebViewBackgroundService : Service() {
     }
 
     private fun applyBrowserSettingsToRunningWorkers() {
-        val desktopMode = SessionStorage(applicationContext).getDesktopMode()
+        val storage = SessionStorage(applicationContext)
+        val desktopMode = storage.getDesktopMode()
+        WorkerLogManager.log(-1, "System", LogLevel.INFO, "Applied settings (Desktop=$desktopMode)")
         webViews.forEach { (slot, view) ->
             view.settings.userAgentString = if (desktopMode) {
                 PreviewActivity.DESKTOP_USER_AGENT
@@ -241,4 +273,3 @@ class WebViewBackgroundService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 }
-
